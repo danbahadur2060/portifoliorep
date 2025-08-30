@@ -15,7 +15,6 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 
 export function HomePage() {
-  let baseurl = "https://portfolio-backend-puce-gamma.vercel.app"
   // safe defaults so UI doesn't crash before fetch completes
   const defaultPersonal = {
     name: '',
@@ -36,7 +35,7 @@ export function HomePage() {
     const fetchContent = async () => {
       try {
         // if your API is hosted on same domain, consider using relative path: '/api/gethomecontent'
-        const res = await axios.get(`${baseurl}/api/gethomecontent`);
+        const res = await axios.get(`/api/gethomecontent`);
         const newHome = res?.data?.homeContent?.[0];
         if (mounted && newHome) {
           // merge safely (do not mutate imported module)
