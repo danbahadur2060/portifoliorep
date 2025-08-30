@@ -46,13 +46,14 @@ export const createHomeContent = async (req, res) => {
 export const getHomeContent = async (req, res) => {
     try {
         const homeContent = await HomeContent.find();
-        res.status(200).json({
+       return res.status(200).json({
             success: true,
             message: "Home content fetched successfully",
             homeContent,
-        })
+        });
+
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Internal server error",
             error: error.message,
@@ -79,7 +80,7 @@ export const updateHomeContent = async (req, res) => {
             description,
         },{new:true});
         await homeContent.save();
-        res.status(200).json({
+       return res.status(200).json({
             success: true,
             message: "Home content updated successfully",
             homeContent,
