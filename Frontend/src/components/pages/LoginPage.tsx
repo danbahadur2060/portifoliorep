@@ -50,7 +50,7 @@ export default function LoginForm() {
     e.preventDefault();
     if (validate()) {
     const response = async()=>{
-      await axios.post("http://localhost:3000/api/login",{
+      await axios.post("https://portfolio-backend-puce-gamma.vercel.app/api/login",{
         email:formData.email,
         password:formData.password
       }).then((res)=>{
