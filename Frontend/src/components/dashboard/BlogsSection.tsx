@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Plus, Edit3, Trash2, Calendar, Tag, X } from "lucide-react";
 import { ImageWithFallback } from "../figma/ImageWithFallback";
 import axios from "axios";
+import { Select } from "../ui/select";
+import { Switch } from "../ui/switch";
 
 export function BlogsSection() {
   const [blogs, setBlogs] = useState<any[]>([]);
@@ -17,6 +19,7 @@ export function BlogsSection() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [newTag, setNewTag] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [onCheckedChange, setOnCheckedChange] = useState(false);
 
   // ✅ Load all blogs on mount
   useEffect(() => {
@@ -44,7 +47,7 @@ export function BlogsSection() {
   function handleAddBlog() {
     setNewBlog({
       title: "",
-      excerpt: "",
+      Featured: Boolean(onCheckedChange).toString(),
       content: "",
       image: "",
       tags: [],
@@ -89,7 +92,7 @@ export function BlogsSection() {
     try {
       const formData = new FormData();
       formData.append("title", newBlog.title);
-      formData.append("excerpt", newBlog.excerpt);
+      formData.append("Featured", newBlog.Featured);
       formData.append("content", newBlog.content);
       formData.append("tags", JSON.stringify(newBlog.tags));
       formData.append("publishDate", newBlog.publishDate);
@@ -212,7 +215,7 @@ export function BlogsSection() {
             <CardContent className="p-4">
               <h3 className="font-semibold mb-2">{blog.title}</h3>
               <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
-                {blog.excerpt}
+                {blog.Featured}
               </p>
 
               <div className="flex flex-wrap gap-1 mb-4">
@@ -291,18 +294,15 @@ export function BlogsSection() {
                 />
               </div>
 
-              {/* Excerpt */}
+              {/* Featured */}
               <div className="space-y-2">
-                <Label htmlFor="blog-excerpt">Excerpt</Label>
-                <Textarea
-                  id="blog-excerpt"
-                  value={newBlog.excerpt}
-                  onChange={(e) =>
-                    setNewBlog({ ...newBlog, excerpt: e.target.value })
-                  }
-                  placeholder="Short summary of the blog..."
-                  rows={2}
-                />
+                <Label htmlFor="Featured">Featured</Label>
+                
+                  <Switch checked={newBlog.Featured === "true"} onCheckedChange={(checked) => setNewBlog({ ...newBlog, Featured: checked ? "true" : "false" })} />
+
+                  
+               
+               
               </div>
 
               {/* Content */}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Calendar, Clock, Search, Tag } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -7,14 +7,33 @@ import { Badge } from '../ui/badge';
 import { Input } from '../ui/input';
 import { ImageWithFallback } from '../figma/ImageWithFallback';
 import { blogData } from '../../data/blog';
+import axios from 'axios';
 
 export function BlogPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [fetchedData, setFetchedData] = useState(null);
+
+  useEffect(() => {
+        const fetchBlogData = async () => {
+          const response = await axios.get("http://localhost:3000/api/blog");
+          console.log(response.data);
+          setFetchedData(response.data);
+        };
+        fetchBlogData();
+  }, []);
+
+  // Extract all unique tags from blog post
+
+
+
 
   const allTags = Array.from(
     new Set(blogData.posts.flatMap(post => post.tags))
   );
+
+
+
 
   const filteredPosts = blogData.posts.filter(post => {
     const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -23,6 +42,8 @@ export function BlogPage() {
     return matchesSearch && matchesTag;
   });
 
+
+  
   return (
     <div className="min-h-screen pt-16">
       {/* Header */}

@@ -3,6 +3,8 @@
   import react from '@vitejs/plugin-react-swc';
   import path from 'path';
 
+
+
   export default defineConfig({
     plugins: [react()],
     resolve: {
@@ -50,11 +52,11 @@
       },
     },
    build: {
-  target: 'esnext',
   outDir: 'build', 
 },
     server: {
       port: 5000,
       open: true,
     },
+    base: process.env.VITE_BASE_URL || '/frontend',
   });
