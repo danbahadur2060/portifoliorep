@@ -51,21 +51,21 @@ export function ContactPage() {
     {
       icon: Mail,
       title: 'Email',
-      value: 'alex@example.com',
+      value: 'danbahadur2060@gmail.com',
       description: 'Send me an email anytime',
       color: 'text-blue-500'
     },
     {
       icon: Phone,
       title: 'Phone',
-      value: '+1 (555) 123-4567',
+      value: '9712345678',
       description: 'Call me during business hours',
       color: 'text-green-500'
     },
     {
       icon: MapPin,
       title: 'Location',
-      value: 'San Francisco, CA',
+      value: 'Ramkot, Kathmandu',
       description: 'Available for local meetings',
       color: 'text-purple-500'
     }
@@ -201,7 +201,7 @@ export function ContactPage() {
                   <div className="flex items-center">
                     <div className="w-10 h-10 bg-muted rounded-full mr-3"></div>
                     <div>
-                      <p className="font-medium">Sarah Chen</p>
+                      <p className="font-medium">Dan Bahadur Bist</p>
                       <p className="text-sm text-muted-foreground">CEO, TechStart Inc.</p>
                     </div>
                   </div>

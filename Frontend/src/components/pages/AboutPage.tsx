@@ -22,7 +22,7 @@ export function AboutPage() {
   ];
 
   const stats = [
-    { label: 'Years of Experience', value: '5+' },
+    { label: 'Years of Experience', value: '3+' },
     { label: 'Projects Completed', value: '50+' },
     { label: 'Happy Clients', value: '25+' },
     { label: 'Coffee Consumed', value: '∞' }
