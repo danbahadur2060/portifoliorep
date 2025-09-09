@@ -35,8 +35,12 @@ export function HomePage() {
     const fetchContent = async () => {
       try {
         // if your API is hosted on same domain, consider using relative path: '/api/gethomecontent'
+<<<<<<< HEAD
         const backend = import.meta.env.VITE_BACKEND_URL
         const res = await axios.get(`${backend}/api/gethomecontent`);
+=======
+        const res = await axios.get(`/api/gethomecontent`);
+>>>>>>> e414212baa6a6760a4e2a416d9149c5d99625219
         const newHome = res?.data?.homeContent?.[0];
         if (mounted && newHome) {
           // merge safely (do not mutate imported module)

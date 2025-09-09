@@ -50,8 +50,12 @@ export default function LoginForm() {
     e.preventDefault();
     if (validate()) {
     const response = async()=>{
+<<<<<<< HEAD
       const backend = import.meta.env.VITE_BACKEND_URL
       await axios.post(`${backend}/api/login`,{
+=======
+      await axios.post("https://portfolio-backend-puce-gamma.vercel.app/api/login",{
+>>>>>>> e414212baa6a6760a4e2a416d9149c5d99625219
         email:formData.email,
         password:formData.password
       }).then((res)=>{
