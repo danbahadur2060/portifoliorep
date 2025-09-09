@@ -9,8 +9,7 @@ export const connectDB = async () => {
 
         await mongoose.connect(MONGODB_URL, {
             useNewUrlParser: true,
-            useUnifiedTopology: true,
-            serverSelectionTimeoutMS: 10000, // 10 seconds timeout
+            useUnifiedTopology: true
         });
 
         console.log("✅ Database connected");
