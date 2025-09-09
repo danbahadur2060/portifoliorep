@@ -50,7 +50,8 @@ export default function LoginForm() {
     e.preventDefault();
     if (validate()) {
     const response = async()=>{
-      await axios.post("http://localhost:3000/api/login",{
+      const backend = import.meta.env.VITE_BACKEND_URL
+      await axios.post(`${backend}/api/login`,{
         email:formData.email,
         password:formData.password
       }).then((res)=>{

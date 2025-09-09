@@ -35,7 +35,8 @@ export function HomePage() {
     const fetchContent = async () => {
       try {
         // if your API is hosted on same domain, consider using relative path: '/api/gethomecontent'
-        const res = await axios.get('http://localhost:3000/api/gethomecontent');
+        const backend = import.meta.env.VITE_BACKEND_URL
+        const res = await axios.get(`${backend}/api/gethomecontent`);
         const newHome = res?.data?.homeContent?.[0];
         if (mounted && newHome) {
           // merge safely (do not mutate imported module)
@@ -179,7 +180,7 @@ export function HomePage() {
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
                 </Link>
-                <a href="https://drive.google.com/file/d/1o0Ve_pG_kjFsZu4pbvOlIbQV_8tlgY3q/view?usp=sharing" download="CV_DanBahadur.pdf">
+                <a href="https://drive.google.com/file/d/1NHSWuOmVw2qwvFpJRB6UAcWfistIUtw9/view?usp=sharing" download={true} target="_blank" rel="noopener noreferrer">
                 <Button size="lg" variant="outline" className="text-lg cursor-pointer px-8 py-6 rounded-2xl border-2 hover:bg-accent/50 transition-all duration-300">
                   <Download className="w-5 h-5 mr-2" />
                   Download CV

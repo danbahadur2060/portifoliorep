@@ -16,7 +16,8 @@ export function BlogPage() {
 
   useEffect(() => {
         const fetchBlogData = async () => {
-          const response = await axios.get("http://localhost:3000/api/blog");
+          const backend = import.meta.env.VITE_BACKEND_URL
+          const response = await axios.get(`${backend}/api/blog`);
           console.log(response.data);
           setFetchedData(response.data);
         };

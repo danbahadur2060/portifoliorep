@@ -213,7 +213,8 @@ export function PortfolioDashboard() {
   const navigate = useNavigate();
 
 const fetchAbout = async()=>{
- return  await axios.get('http://localhost:3000/api/getabout')
+  const backend = import.meta.env.VITE_BACKEND_URL
+ return  await axios.get(`${backend}/api/getabout`)
 }
 
 fetchAbout().then((res)=>{
@@ -221,7 +222,8 @@ fetchAbout().then((res)=>{
 })
 
 const fetchSkills = async()=>{
- return  await axios.get('http://localhost:3000/api/getskill')
+  const backend = import.meta.env.VITE_BACKEND_URL
+ return  await axios.get(`${backend}/api/getskill`)
 }
 
 fetchSkills().then((res)=>{
@@ -229,7 +231,8 @@ fetchSkills().then((res)=>{
   
 })
 const fetchExperience = async()=>{
- return  await axios.get('http://localhost:3000/api/getexperience')
+  const backend = import.meta.env.VITE_BACKEND_URL
+ return  await axios.get(`${backend}/api/getexperience`)
 }
 
 fetchExperience().then((res)=>{

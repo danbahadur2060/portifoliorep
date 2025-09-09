@@ -43,7 +43,7 @@ const Footer = () => {
               <h4 className="font-medium mb-4">Connect</h4>
               <ul className="space-y-2">
                 <li>
-                  <a href="https://github.com/danbahadur20" className="text-muted-foreground hover:text-foreground transition-colors">
+                  <a href="https://github.com/danbahadur2060" className="text-muted-foreground hover:text-foreground transition-colors">
                     GitHub
                   </a>
                 </li>

@@ -22,7 +22,8 @@ export function ProjectsPage() {
 
   // const { projects } = projectsData;
 const  fetchProjects = async()=>{
-    await axios.get("http://localhost:3000/api/getallproject"). then((res)=>{
+  const backend = import.meta.env.VITE_BACKEND_URL
+    await axios.get(`${backend}/api/getallproject`). then((res)=>{
           setProjects(res.data.projects);
         }).catch((err)=>{
           toast.error(err.response.data.message);
