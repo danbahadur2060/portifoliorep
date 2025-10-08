@@ -1,24 +1,64 @@
-import express from "express"
-import { Createaccount, Deleteaccount, Deleteallaccounts, Getaccount, Getallaccounts, Login, Logout, Updateaccount } from "../Controllers/User.controllers.js";
-import { Createproject, DeleteProject, GetAllProjects, GetProjectById, UpdateProject } from "../Controllers/Project.controllers.js";
+import express from "express";
+import {
+  Createaccount,
+  Deleteaccount,
+  Deleteallaccounts,
+  Getaccount,
+  Getallaccounts,
+  Login,
+  Logout,
+  Updateaccount,
+} from "../Controllers/User.controllers.js";
+import {
+  Createproject,
+  DeleteProject,
+  GetAllProjects,
+  GetProjectById,
+  UpdateProject,
+} from "../Controllers/Project.controllers.js";
 import { upload } from "../Configs/Multer.config.js";
-import { createAbout, deleteAbout, getAbout, updateAbout } from "../Controllers/About.controllers.js";
-import { createHomeContent, deleteHomeContent, getHomeContent, updateHomeContent } from "../Controllers/HomeContent.controllers.js";
-import { createContact, deleteContact, getContacts, updateContact } from "../Controllers/contact.controllers.js";
-import { createSkill, deleteSkill, getSkill, updateSkill } from "../Controllers/Skill.controllers.js";
-import { createExperience, deleteExperience, getExperience, updateExperience } from "../Controllers/Experience.controllers.js";
+import {
+  createAbout,
+  deleteAbout,
+  getAbout,
+  updateAbout,
+} from "../Controllers/About.controllers.js";
+import {
+  createHomeContent,
+  deleteHomeContent,
+  getHomeContent,
+  updateHomeContent,
+} from "../Controllers/HomeContent.controllers.js";
+import {
+  createContact,
+  deleteContact,
+  getContacts,
+  updateContact,
+} from "../Controllers/contact.controllers.js";
+import {
+  createSkill,
+  deleteSkill,
+  getSkill,
+  updateSkill,
+} from "../Controllers/Skill.controllers.js";
+import {
+  createExperience,
+  deleteExperience,
+  getExperience,
+  updateExperience,
+} from "../Controllers/Experience.controllers.js";
 import { auth } from "../Middlewares/auth.middlewares.js";
 
 export const router = express.Router();
 // User routes
-router.post("/singup",auth,upload.single("profile_pic"),Createaccount);
-router.post("/login",Login);
-router.get("/logout",auth,Logout);
-router.get("/getuser",auth,Getaccount);
-router.get("/getalluser",auth,Getallaccounts);
-router.delete("/deleteuser/:id",auth,Deleteaccount);
-router.put("/updateuser",auth,upload.single("profile_pic"),Updateaccount);
-router.delete("/deleteall",auth,Deleteallaccounts)
+router.post("/singup", upload.single("profile_pic"), Createaccount);
+router.post("/login", Login);
+router.get("/logout", auth, Logout);
+router.get("/getuser", auth, Getaccount);
+router.get("/getalluser", auth, Getallaccounts);
+router.delete("/deleteuser/:id", auth, Deleteaccount);
+router.put("/updateuser", auth, upload.single("profile_pic"), Updateaccount);
+router.delete("/deleteall", auth, Deleteallaccounts);
 
 // http://localhost:3000/api/singup
 // http://localhost:3000/api/login
@@ -30,11 +70,11 @@ router.delete("/deleteall",auth,Deleteallaccounts)
 // http://localhost:3000/api/deleteall
 
 // Project routes
-router.post("/createproject",auth,upload.single("image"),Createproject);
-router.get("/getallproject",GetAllProjects);
-router.get("/getproject/:id",auth,GetProjectById);
-router.put("/updateproject/:id",auth,upload.single("image"),UpdateProject);
-router.delete("/deleteproject/:id",auth,DeleteProject);
+router.post("/createproject", auth, upload.single("image"), Createproject);
+router.get("/getallproject", GetAllProjects);
+router.get("/getproject/:id", auth, GetProjectById);
+router.put("/updateproject/:id", auth, upload.single("image"), UpdateProject);
+router.delete("/deleteproject/:id", auth, DeleteProject);
 
 // http://localhost:3000/api/createproject
 // http://localhost:3000/api/getallproject
@@ -42,12 +82,11 @@ router.delete("/deleteproject/:id",auth,DeleteProject);
 // http://localhost:3000/api/updateproject/:id
 // http://localhost:3000/api/deleteproject/:id
 
-
 // About routes
-router.post("/createabout",auth,upload.single("profile_pic"),createAbout);
-router.get("/getabout",getAbout);
-router.put("/updateabout/:id",auth,upload.single("profile_pic"),updateAbout);
-router.delete("/deleteabout/:id",auth,deleteAbout);
+router.post("/createabout", auth, upload.single("profile_pic"), createAbout);
+router.get("/getabout", getAbout);
+router.put("/updateabout/:id", auth, upload.single("profile_pic"), updateAbout);
+router.delete("/deleteabout/:id", auth, deleteAbout);
 
 // http://localhost:3000/api/createabout
 // http://localhost:3000/api/getabout
@@ -55,10 +94,20 @@ router.delete("/deleteabout/:id",auth,deleteAbout);
 // http://localhost:3000/api/deleteabout/:id
 
 // HomeContent routes
-router.post("/createhomecontent",auth,upload.single("profile_pic"),createHomeContent);
-router.get("/gethomecontent",getHomeContent);
-router.put("/updatehomecontent/:id",auth,upload.single("profile_pic"),updateHomeContent);
-router.delete("/deletehomecontent/:id",auth,deleteHomeContent);
+router.post(
+  "/createhomecontent",
+  auth,
+  upload.single("profile_pic"),
+  createHomeContent
+);
+router.get("/gethomecontent", getHomeContent);
+router.put(
+  "/updatehomecontent/:id",
+  auth,
+  upload.single("profile_pic"),
+  updateHomeContent
+);
+router.delete("/deletehomecontent/:id", auth, deleteHomeContent);
 
 // http://localhost:3000/api/createhomecontent
 // http://localhost:3000/api/gethomecontent
@@ -66,10 +115,10 @@ router.delete("/deletehomecontent/:id",auth,deleteHomeContent);
 // http://localhost:3000/api/deletehomecontent/:id
 
 // Contact routes
-router.post("/createcontact",auth,createContact);
-router.get("/getcontact",getContacts);
-router.put("/updatecontact/:id",auth,updateContact);
-router.delete("/deletecontact/:id",auth,deleteContact);
+router.post("/createcontact", auth, createContact);
+router.get("/getcontact", getContacts);
+router.put("/updatecontact/:id", auth, updateContact);
+router.delete("/deletecontact/:id", auth, deleteContact);
 
 // http://localhost:3000/api/createcontact
 // http://localhost:3000/api/getcontact
@@ -77,10 +126,10 @@ router.delete("/deletecontact/:id",auth,deleteContact);
 // http://localhost:3000/api/deletecontact/:id
 
 // Skill routes
-router.post("/createskill",auth,createSkill);
-router.get("/getskill",getSkill);
-router.put("/updateskill/:id",auth,updateSkill);
-router.delete("/deleteskill/:id",auth,deleteSkill);
+router.post("/createskill", auth, createSkill);
+router.get("/getskill", getSkill);
+router.put("/updateskill/:id", auth, updateSkill);
+router.delete("/deleteskill/:id", auth, deleteSkill);
 
 // http://localhost:3000/api/createskill
 // http://localhost:3000/api/getskill
@@ -88,10 +137,10 @@ router.delete("/deleteskill/:id",auth,deleteSkill);
 // http://localhost:3000/api/deleteskill/:id
 
 // Experience routes
-router.post("/createexperience",auth,createExperience);
-router.get("/getexperience",getExperience);
-router.put("/updateexperience/:id",auth,updateExperience);
-router.delete("/deleteexperience/:id",auth,deleteExperience);
+router.post("/createexperience", auth, createExperience);
+router.get("/getexperience", getExperience);
+router.put("/updateexperience/:id", auth, updateExperience);
+router.delete("/deleteexperience/:id", auth, deleteExperience);
 
 // http://localhost:3000/api/createexperience
 // http://localhost:3000/api/getexperience

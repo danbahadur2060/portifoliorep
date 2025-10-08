@@ -1,32 +1,45 @@
-
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Download, Mail, MapPin, Github, Linkedin, Twitter, Code, Zap, Star, Users } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { ImageWithFallback } from '../figma/ImageWithFallback';
-import { contentData } from '../../data/content';
-import { projectsData } from '../../data/projects';
-import { blogData } from '../../data/blog';
-import axios from 'axios';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  ArrowRight,
+  Download,
+  Mail,
+  MapPin,
+  Github,
+  Linkedin,
+  Twitter,
+  Code,
+  Zap,
+  Star,
+  Users,
+} from "lucide-react";
+import { Button } from "../ui/button";
+import { Card, CardContent } from "../ui/card";
+import { Badge } from "../ui/badge";
+import { ImageWithFallback } from "../figma/ImageWithFallback";
+import { contentData } from "../../data/content";
+import { projectsData } from "../../data/projects";
+import { blogData } from "../../data/blog";
+import axios from "axios";
+import { Link } from "react-router-dom";
 
 export function HomePage() {
   // safe defaults so UI doesn't crash before fetch completes
   const defaultPersonal = {
-    name: '',
-    position: '',
-    summary: '',
-    description: '',
-    profile_pic: '',
-    avatar: '',
-    social: { github: '#', linkedin: '#', twitter: '#' }
+    name: "",
+    position: "",
+    summary: "",
+    description: "",
+    profile_pic: "",
+    avatar: "",
+    social: { github: "#", linkedin: "#", twitter: "#" },
   };
 
-  const [personal, setPersonal] = useState<any>(contentData?.personal ?? defaultPersonal);
+  const [personal, setPersonal] = useState<any>(
+    contentData?.personal ?? defaultPersonal
+  );
   const [skills, setSkills] = useState<string[]>(contentData?.skills ?? []);
 
   // Fetch remote home content — use proper cleanup + error handling
@@ -35,24 +48,22 @@ export function HomePage() {
     const fetchContent = async () => {
       try {
         // if your API is hosted on same domain, consider using relative path: '/api/gethomecontent'
-<<<<<<< HEAD
-        const backend = import.meta.env.VITE_BACKEND_URL
+        const backend = import.meta.env.VITE_BACKEND_URL;
         const res = await axios.get(`${backend}/api/gethomecontent`);
-=======
-        const res = await axios.get(`/api/gethomecontent`);
->>>>>>> e414212baa6a6760a4e2a416d9149c5d99625219
         const newHome = res?.data?.homeContent?.[0];
         if (mounted && newHome) {
           // merge safely (do not mutate imported module)
-          setPersonal(prev => ({ ...prev, ...newHome }));
+          setPersonal((prev: any) => ({ ...prev, ...newHome }));
           if (Array.isArray(newHome.skills)) setSkills(newHome.skills);
         }
       } catch (err) {
-        console.error('Failed to fetch home content:', err);
+        console.error("Failed to fetch home content:", err);
       }
     };
     fetchContent();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   // handle cases where projectsData or blogData might be undefined
@@ -72,27 +83,63 @@ export function HomePage() {
 
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => setMousePosition({ x: e.clientX, y: e.clientY });
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    const handleMouseMove = (e: MouseEvent) =>
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
   // prepare social links with safe fallbacks
   const socialLinks = [
-    { icon: Github, href: personal?.social?.github ?? '#', label: 'GitHub', color: 'hover:text-purple-500' },
-    { icon: Linkedin, href: personal?.social?.linkedin ?? '#', label: 'LinkedIn', color: 'hover:text-blue-500' },
-    { icon: Twitter, href: personal?.social?.twitter ?? '#', label: 'Twitter', color: 'hover:text-sky-500' }
+    {
+      icon: Github,
+      href: personal?.social?.github ?? "#",
+      label: "GitHub",
+      color: "hover:text-purple-500",
+    },
+    {
+      icon: Linkedin,
+      href: personal?.social?.linkedin ?? "#",
+      label: "LinkedIn",
+      color: "hover:text-blue-500",
+    },
+    {
+      icon: Twitter,
+      href: personal?.social?.twitter ?? "#",
+      label: "Twitter",
+      color: "hover:text-sky-500",
+    },
   ];
 
   const stats = [
-    { icon: Code, value: '15+', label: 'Projects Built', color: 'text-blue-500' },
-    { icon: Users, value: '10+', label: 'Happy Clients', color: 'text-green-500' },
-    { icon: Star, value: '3+', label: 'Years Experience', color: 'text-yellow-500' },
-    { icon: Zap, value: '100%', label: 'Client Satisfaction', color: 'text-purple-500' }
+    {
+      icon: Code,
+      value: "15+",
+      label: "Projects Built",
+      color: "text-blue-500",
+    },
+    {
+      icon: Users,
+      value: "10+",
+      label: "Happy Clients",
+      color: "text-green-500",
+    },
+    {
+      icon: Star,
+      value: "3+",
+      label: "Years Experience",
+      color: "text-yellow-500",
+    },
+    {
+      icon: Zap,
+      value: "100%",
+      label: "Client Satisfaction",
+      color: "text-purple-500",
+    },
   ];
 
   // safe name splitting
-  const nameParts = personal?.name ? personal.name.split(' ') : ['', ''];
+  const nameParts = personal?.name ? personal.name.split(" ") : ["", ""];
 
   return (
     <div className="min-h-screen">
@@ -106,17 +153,17 @@ export function HomePage() {
           <motion.div
             className="absolute top-20 left-20 w-72 h-72 bg-gradient-to-r from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"
             animate={{ x: [0, 100, 0], y: [0, -50, 0], scale: [1, 1.2, 1] }}
-            transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
             className="absolute bottom-20 right-20 w-96 h-96 bg-gradient-to-r from-pink-400/20 to-blue-600/20 rounded-full blur-3xl"
             animate={{ x: [0, -80, 0], y: [0, 60, 0], scale: [1, 0.8, 1] }}
-            transition={{ duration: 25, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
             className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-r from-green-400/15 to-yellow-500/15 rounded-full blur-3xl"
             animate={{ x: [0, 50, -50, 0], y: [0, -30, 30, 0] }}
-            transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
           />
 
           {/* Floating particles */}
@@ -124,9 +171,16 @@ export function HomePage() {
             <motion.div
               key={i}
               className="absolute w-2 h-2 bg-primary/20 rounded-full"
-              style={{ left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%` }}
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+              }}
               animate={{ y: [0, -30, 0], opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 3 + Math.random() * 4, repeat: Infinity, delay: Math.random() * 2 }}
+              transition={{
+                duration: 3 + Math.random() * 4,
+                repeat: Infinity,
+                delay: Math.random() * 2,
+              }}
             />
           ))}
 
@@ -134,69 +188,127 @@ export function HomePage() {
           <motion.div
             className="absolute w-96 h-96 bg-gradient-to-r from-primary/10 to-accent/10 rounded-full blur-3xl pointer-events-none"
             animate={{ x: mousePosition.x - 192, y: mousePosition.y - 192 }}
-            transition={{ type: 'spring', stiffness: 50, damping: 30 }}
+            transition={{ type: "spring", stiffness: 50, damping: 30 }}
           />
         </div>
 
         {/* Content */}
-        <motion.div style={{ y: y1, opacity }} className="relative z-10 max-w-7xl mx-auto px-4 py-20">
+        <motion.div
+          style={{ y: y1, opacity }}
+          className="relative z-10 max-w-7xl mx-auto px-4 py-20"
+        >
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Left Content */}
-            <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }} className="text-center lg:text-left">
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8 }}
+              className="text-center lg:text-left"
+            >
               {/* Status Badge */}
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-8">
-                <Badge variant="secondary" className="mb-6 py-2 px-4 text-sm bg-green-100 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="mb-8"
+              >
+                <Badge
+                  variant="secondary"
+                  className="mb-6 py-2 px-4 text-sm bg-green-100 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
+                >
                   <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
                   Available for new projects
                 </Badge>
               </motion.div>
 
               {/* Main Heading */}
-              <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-8">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="mb-8"
+              >
                 <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold leading-tight mb-6">
                   <span className="block bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent">
-                    {nameParts[0] || ''}
+                    {nameParts[0] || ""}
                   </span>
                   <span className="block text-muted-foreground">
-                    {nameParts.slice(1).join(' ') || ''}
+                    {nameParts.slice(1).join(" ") || ""}
                   </span>
                 </h1>
 
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="text-xl sm:text-2xl lg:text-3xl text-muted-foreground mb-4">
-                  <span className="block">{personal?.position || ''}</span>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 }}
+                  className="text-xl sm:text-2xl lg:text-3xl text-muted-foreground mb-4"
+                >
+                  <span className="block">{personal?.position || ""}</span>
                 </motion.div>
 
-                <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="text-lg sm:text-xl text-muted-foreground/80 italic">
-                  "{personal?.summary || ''}"
+                <motion.p
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                  className="text-lg sm:text-xl text-muted-foreground/80 italic"
+                >
+                  "{personal?.summary || ""}"
                 </motion.p>
               </motion.div>
 
               {/* Description */}
-              <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="text-lg sm:text-xl text-muted-foreground leading-relaxed mb-10 max-w-2xl lg:max-w-none">
-                {personal?.description || ''}
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+                className="text-lg sm:text-xl text-muted-foreground leading-relaxed mb-10 max-w-2xl lg:max-w-none"
+              >
+                {personal?.description || ""}
               </motion.p>
 
               {/* Action Buttons */}
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="flex flex-col sm:flex-row gap-4 mb-10">
-                <Link to={'/projects'}>
-                <Button size="lg" className="group cursor-pointer bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary text-lg px-8 py-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300">
-                  <span className="mr-2">View My Work</span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </Button>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+                className="flex flex-col sm:flex-row gap-4 mb-10"
+              >
+                <Link to={"/projects"}>
+                  <Button
+                    size="lg"
+                    className="group cursor-pointer bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary text-lg px-8 py-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300"
+                  >
+                    <span className="mr-2">View My Work</span>
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </Button>
                 </Link>
-                <a href="https://drive.google.com/file/d/1NHSWuOmVw2qwvFpJRB6UAcWfistIUtw9/view?usp=sharing" download={true} target="_blank" rel="noopener noreferrer">
-                <Button size="lg" variant="outline" className="text-lg cursor-pointer px-8 py-6 rounded-2xl border-2 hover:bg-accent/50 transition-all duration-300">
-                  <Download className="w-5 h-5 mr-2" />
-                  Download CV
-                </Button>
+                <a
+                  href="https://drive.google.com/file/d/1NHSWuOmVw2qwvFpJRB6UAcWfistIUtw9/view?usp=sharing"
+                  download={true}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="text-lg cursor-pointer px-8 py-6 rounded-2xl border-2 hover:bg-accent/50 transition-all duration-300"
+                  >
+                    <Download className="w-5 h-5 mr-2" />
+                    Download CV
+                  </Button>
                 </a>
               </motion.div>
 
               {/* Location & Social */}
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="flex flex-col sm:flex-row items-center gap-6">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.9 }}
+                className="flex flex-col sm:flex-row items-center gap-6"
+              >
                 <div className="flex items-center text-muted-foreground">
                   <MapPin className="w-5 h-5 mr-2 text-primary" />
-                  <span className="text-base">{personal?.location || ''}</span>
+                  <span className="text-base">{personal?.location || ""}</span>
                 </div>
 
                 <div className="flex items-center gap-4">
@@ -225,43 +337,94 @@ export function HomePage() {
             </motion.div>
 
             {/* Right Content - Avatar & Stats */}
-            <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, duration: 0.8 }} className="relative flex flex-col items-center lg:items-end">
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4, duration: 0.8 }}
+              className="relative flex flex-col items-center lg:items-end"
+            >
               {/* Avatar */}
-              <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6, duration: 0.8 }} className="relative mb-8">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.6, duration: 0.8 }}
+                className="relative mb-8"
+              >
                 <div className="relative">
                   {/* Rotating ring */}
-                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 20, repeat: Infinity, ease: 'linear' }} className="absolute inset-0 w-80 h-80 sm:w-96 sm:h-96 border-4 border-primary/20 rounded-full" />
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 20,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="absolute inset-0 w-80 h-80 sm:w-96 sm:h-96 border-4 border-primary/20 rounded-full"
+                  />
 
                   {/* Glow effect */}
                   <div className="absolute inset-0 w-80 h-80 sm:w-96 sm:h-96 bg-gradient-to-r from-primary/20 to-accent/20 rounded-full blur-2xl animate-pulse" />
 
                   {/* Avatar image */}
-                  <motion.div whileHover={{ scale: 1.05 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="relative z-10">
-                    <ImageWithFallback src={personal?.profile_pic || personal?.avatar || ''} alt={personal?.name || ''} className="w-80 h-80 sm:w-96 sm:h-96 rounded-full object-cover border-4 border-background shadow-2xl" />
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    className="relative z-10"
+                  >
+                    <ImageWithFallback
+                      src={personal?.profile_pic || personal?.avatar || ""}
+                      alt={personal?.name || ""}
+                      className="w-80 h-80 sm:w-96 sm:h-96 rounded-full object-cover border-4 border-background shadow-2xl"
+                    />
                   </motion.div>
 
                   {/* Floating badges */}
-                  <motion.div animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }} transition={{ duration: 3, repeat: Infinity }} className="absolute -top-4 -right-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
+                  <motion.div
+                    animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
+                    transition={{ duration: 3, repeat: Infinity }}
+                    className="absolute -top-4 -right-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg"
+                  >
                     ⚡ Available
                   </motion.div>
 
-                  <motion.div animate={{ y: [0, 10, 0], rotate: [0, -5, 0] }} transition={{ duration: 4, repeat: Infinity, delay: 1 }} className="absolute -bottom-4 -left-4 bg-gradient-to-r from-green-500 to-teal-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
+                  <motion.div
+                    animate={{ y: [0, 10, 0], rotate: [0, -5, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, delay: 1 }}
+                    className="absolute -bottom-4 -left-4 bg-gradient-to-r from-green-500 to-teal-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg"
+                  >
                     🚀 Fast Delivery
                   </motion.div>
                 </div>
               </motion.div>
 
               {/* Stats Grid */}
-              <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }} className="grid grid-cols-2 gap-4 w-full max-w-md">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.2 }}
+                className="grid grid-cols-2 gap-4 w-full max-w-md"
+              >
                 {stats.map((stat, index) => {
                   const StatIcon = stat.icon;
                   return (
-                    <motion.div key={stat.label} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.3 + index * 0.1 }} whileHover={{ scale: 1.05, y: -2 }}>
+                    <motion.div
+                      key={stat.label}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 1.3 + index * 0.1 }}
+                      whileHover={{ scale: 1.05, y: -2 }}
+                    >
                       <Card className="text-center p-4 bg-card/80 backdrop-blur-sm border-border/50 hover:bg-accent/50 transition-all duration-300">
                         <CardContent className="p-0">
-                          <StatIcon className={`w-6 h-6 mx-auto mb-2 ${stat.color}`} />
-                          <div className="text-2xl font-bold mb-1">{stat.value}</div>
-                          <div className="text-xs text-muted-foreground">{stat.label}</div>
+                          <StatIcon
+                            className={`w-6 h-6 mx-auto mb-2 ${stat.color}`}
+                          />
+                          <div className="text-2xl font-bold mb-1">
+                            {stat.value}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {stat.label}
+                          </div>
                         </CardContent>
                       </Card>
                     </motion.div>
@@ -273,11 +436,24 @@ export function HomePage() {
         </motion.div>
 
         {/* Scroll indicator */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }} className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
-          <motion.div animate={{ y: [0, 10, 0] }} transition={{ duration: 2, repeat: Infinity }} className="flex flex-col items-center text-muted-foreground">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2 }}
+          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+        >
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="flex flex-col items-center text-muted-foreground"
+          >
             <span className="text-sm mb-2">Scroll to explore</span>
             <div className="w-6 h-10 border-2 border-muted-foreground/30 rounded-full flex justify-center">
-              <motion.div animate={{ y: [0, 16, 0] }} transition={{ duration: 2, repeat: Infinity }} className="w-1 h-3 bg-muted-foreground/50 rounded-full mt-2" />
+              <motion.div
+                animate={{ y: [0, 16, 0] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="w-1 h-3 bg-muted-foreground/50 rounded-full mt-2"
+              />
             </div>
           </motion.div>
         </motion.div>
@@ -286,26 +462,55 @@ export function HomePage() {
       {/* Skills Section */}
       <section className="py-20 px-4 bg-muted/30">
         <div className="max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
-            <h2 className="text-4xl sm:text-5xl font-bold mb-6">Skills & Technologies</h2>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl sm:text-5xl font-bold mb-6">
+              Skills & Technologies
+            </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              I work with modern technologies to build scalable and performant applications
+              I work with modern technologies to build scalable and performant
+              applications
             </p>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="flex flex-wrap justify-center gap-4">
-            {Array.isArray(skills) && skills.length > 0 ? skills.map((skill, index) => (
-              <motion.div key={`${skill}-${index}`} initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: index * 0.05 }} whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }}>
-                <Badge variant="secondary" className="text-base py-3 px-6 bg-card hover:bg-accent transition-all duration-300 cursor-default shadow-sm hover:shadow-md">
-                  {skill}
-                </Badge>
-              </motion.div>
-            )) : <div className="text-muted-foreground">No skills listed yet.</div>}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+            className="flex flex-wrap justify-center gap-4"
+          >
+            {Array.isArray(skills) && skills.length > 0 ? (
+              skills.map((skill, index) => (
+                <motion.div
+                  key={`${skill}-${index}`}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.05 }}
+                  whileHover={{ scale: 1.1, y: -2 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Badge
+                    variant="secondary"
+                    className="text-base py-3 px-6 bg-card hover:bg-accent transition-all duration-300 cursor-default shadow-sm hover:shadow-md"
+                  >
+                    {skill}
+                  </Badge>
+                </motion.div>
+              ))
+            ) : (
+              <div className="text-muted-foreground">No skills listed yet.</div>
+            )}
           </motion.div>
         </div>
       </section>
 
-           {/* Featured Projects */}
+      {/* Featured Projects */}
       <section className="py-20 px-4">
         <div className="max-w-7xl mx-auto">
           <motion.div
@@ -314,7 +519,9 @@ export function HomePage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl sm:text-5xl font-bold mb-6">Featured Projects</h2>
+            <h2 className="text-4xl sm:text-5xl font-bold mb-6">
+              Featured Projects
+            </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
               Some of my recent work that I'm proud to share
             </p>
@@ -368,11 +575,11 @@ export function HomePage() {
                       )}
                     </div>
 
-                    <Button 
-                      variant="ghost" 
+                    <Button
+                      variant="ghost"
                       className="group/btn p-0 h-auto text-primary hover:bg-transparent"
                     >
-                      Learn more 
+                      Learn more
                       <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
                     </Button>
                   </CardContent>
@@ -387,15 +594,15 @@ export function HomePage() {
             viewport={{ once: true }}
             className="text-center"
           >
-            <Link to={'/projects'}>
-            <Button
-              variant="outline"
-              size="lg"
-              className="group text-lg px-8 py-6 rounded-2xl border-2 hover:bg-primary hover:text-red-400 transition-all duration-300"
-            >
-              View All Projects
-              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
+            <Link to={"/projects"}>
+              <Button
+                variant="outline"
+                size="lg"
+                className="group text-lg px-8 py-6 rounded-2xl border-2 hover:bg-primary hover:text-red-400 transition-all duration-300"
+              >
+                View All Projects
+                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Button>
             </Link>
           </motion.div>
         </div>
@@ -410,7 +617,9 @@ export function HomePage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl sm:text-5xl font-bold mb-6">Latest Insights</h2>
+            <h2 className="text-4xl sm:text-5xl font-bold mb-6">
+              Latest Insights
+            </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
               Thoughts and learnings from my journey in tech
             </p>
@@ -442,7 +651,9 @@ export function HomePage() {
                   </div>
                   <CardContent className="p-8">
                     <div className="flex items-center text-sm text-muted-foreground mb-4">
-                      <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
+                      <span>
+                        {new Date(post.publishedAt).toLocaleDateString()}
+                      </span>
                       <span className="mx-2">•</span>
                       <span>{post.readTime}</span>
                     </div>
@@ -459,11 +670,11 @@ export function HomePage() {
                         </Badge>
                       ))}
                     </div>
-                    <Button 
-                      variant="ghost" 
+                    <Button
+                      variant="ghost"
                       className="group/btn p-0 h-auto text-primary hover:bg-transparent"
                     >
-                      Read more 
+                      Read more
                       <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
                     </Button>
                   </CardContent>
@@ -478,65 +689,19 @@ export function HomePage() {
             viewport={{ once: true }}
             className="text-center"
           >
-            <Link to={'/blog'}>
-            <Button
-              variant="outline"
-              size="lg"
-              className="group text-lg px-8 py-6 rounded-2xl border-2 hover:bg-primary hover:text-red-400 transition-all duration-300"
-            >
-              Read All Posts
-              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
+            <Link to={"/blog"}>
+              <Button
+                variant="outline"
+                size="lg"
+                className="group text-lg px-8 py-6 rounded-2xl border-2 hover:bg-primary hover:text-red-400 transition-all duration-300"
+              >
+                Read All Posts
+                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Button>
             </Link>
           </motion.div>
         </div>
       </section>
-
-      {/* CTA Section */}
-      <section className="py-20 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="relative"
-          >
-            {/* Background gradient */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 rounded-3xl blur-3xl" />
-            
-            <div className="relative bg-card/80 backdrop-blur-sm rounded-3xl p-12 border border-border/50">
-              <h2 className="text-4xl sm:text-5xl font-bold mb-6">Let's Work Together</h2>
-              <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-                I'm always interested in new opportunities and interesting projects. 
-                Let's discuss how we can bring your ideas to life.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link to={'/contact'}>
-                <Button
-                  size="lg"
-                  className="group bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary text-lg px-8 py-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300"
-                >
-                  <Mail className="w-5 h-5 mr-2" />
-                  Get In Touch
-                  <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-                </Button>
-                </Link>
-                <Link to={'/projects'}>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="text-lg px-8 py-6 rounded-2xl border-2 hover:bg-accent/50 transition-all duration-300"
-                >
-                  View Portfolio
-                </Button>
-                </Link>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-
     </div>
   );
 }
