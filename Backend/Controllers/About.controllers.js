@@ -22,14 +22,6 @@ export const createAbout = async (req, res) => {
             width: 200,
             height: 200,
             crop: "fill",
-        }, async (error, result) => {
-            if(error) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Profile picture upload failed",
-                    error: error.message,
-                })
-            }
         })
         const about = await About.create({
             name,
@@ -86,19 +78,11 @@ export const updateAbout = async (req, res) => {
                 message: "Please upload a profile picture",
             })
         }
-        const image_save =  cloudinary.uploader.upload(profile_pic, {
+        const image_save = await cloudinary.uploader.upload(profile_pic, {
             folder: "PortifolioWebsite",
             width: 200,
             height: 200,
             crop: "fill",
-        }, async (error, result) => {
-            if(error) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Profile picture upload failed",
-                    error: error.message,
-                })
-            }
         })
         const about = await About.findByIdAndUpdate(id, {
             name,
@@ -108,7 +92,7 @@ export const updateAbout = async (req, res) => {
             profileImage: image_save.secure_url,
         }, {
             new: true,
-            runValidators: false,
+            runValidators: true,
         });
         res.status(200).json({
             success: true,

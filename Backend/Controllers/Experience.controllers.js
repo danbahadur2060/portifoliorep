@@ -79,7 +79,7 @@ export const updateExperience = async (req, res) => {
             start_date,
             end_date,
             description,
-        })
+        }, { new: true, runValidators: true })
         await experience.save();
         res.status(200).json({
             success: true,

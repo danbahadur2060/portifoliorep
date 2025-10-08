@@ -73,7 +73,7 @@ export const UpdateProject = async (req, res) => {
             updateData.image = cloud_save.secure_url;
         }
 
-        const project = await Project.findByIdAndUpdate(id, updateData, { new: true });
+        const project = await Project.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
         
         if (!project) {
             return res.status(404).json({

@@ -47,11 +47,15 @@ import {
   getExperience,
   updateExperience,
 } from "../Controllers/Experience.controllers.js";
+import {
+  createBlog,
+  getAllBlogs,
+} from "../Controllers/Blog.controllers.js";
 import { auth } from "../Middlewares/auth.middlewares.js";
 
 export const router = express.Router();
 // User routes
-router.post("/singup", upload.single("profile_pic"), Createaccount);
+router.post("/signup", upload.single("profile_pic"), Createaccount);
 router.post("/login", Login);
 router.get("/logout", auth, Logout);
 router.get("/getuser", auth, Getaccount);
@@ -146,3 +150,10 @@ router.delete("/deleteexperience/:id", auth, deleteExperience);
 // http://localhost:3000/api/getexperience
 // http://localhost:3000/api/updateexperience/:id
 // http://localhost:3000/api/deleteexperience/:id
+
+// Blog routes
+router.post("/createblog", auth, upload.single("image"), createBlog);
+router.get("/getblogs", getAllBlogs);
+
+// http://localhost:3000/api/createblog
+// http://localhost:3000/api/getblogs

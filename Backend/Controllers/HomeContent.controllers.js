@@ -1,19 +1,11 @@
 import cloudinary from "../Configs/cloudinary.configs.js";
-import { HomeContent } from "../Models/HomeConten.models.js";
+import { HomeContent } from "../Models/HomeContent.models.js";
 
 export const createHomeContent = async (req, res) => {
     try {
         const {name,location,position,summary,description} = req.body;
         const profile_pic = req.file.path;
-       const save_image = await cloudinary.uploader.upload(profile_pic, {folder: "profile_pics"}, async (error, result) => {
-            if(error){
-                return res.status(500).json({
-                    success: false,
-                    message: "Image upload failed",
-                    error: error.message,
-                });
-            }
-        });
+       const save_image = await cloudinary.uploader.upload(profile_pic, {folder: "profile_pics"});
         if(!name || !position || !summary){
             return res.status(400).json({
                 success: false,
@@ -78,7 +70,7 @@ export const updateHomeContent = async (req, res) => {
             summary,
             profile_pic,
             description,
-        },{new:true});
+        },{new:true, runValidators: true});
         await homeContent.save();
        return res.status(200).json({
             success: true,

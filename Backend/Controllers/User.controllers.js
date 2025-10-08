@@ -244,6 +244,13 @@ export const Deleteaccount = async (req, res) => {
 
 export const Deleteallaccounts = async (req, res) => {
   try {
+    // Only allow admin to delete all users
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied: Admin privileges required",
+      });
+    }
     await User.deleteMany();
     return res.status(200).json({
       success: true,

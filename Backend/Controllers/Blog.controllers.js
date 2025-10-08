@@ -1,4 +1,5 @@
 import cloudinary from "../Configs/cloudinary.configs.js";
+import { Blog } from "../Models/Blog.models.js";
 
 export const createBlog = async (req, res) => {
     try {
@@ -12,7 +13,7 @@ export const createBlog = async (req, res) => {
             return res.status(500).json({ message: "Image upload failed" });
         }
 
-        const newBlog = new BlogModels({ title, Featured, content, image:savedImage.secure_url, tags });
+        const newBlog = new Blog({ title, Featured, content, image:savedImage.secure_url, tags });
         await newBlog.save();
         res.status(201).json({ message: "Blog created successfully", blog: newBlog });
     }
@@ -23,7 +24,7 @@ export const createBlog = async (req, res) => {
 
 export const getAllBlogs = async (req, res) => {
     try {
-        const blogs = await BlogModels.find().sort({ createdAt: -1 });
+        const blogs = await Blog.find().sort({ createdAt: -1 });
         res.status(200).json({ blogs });
     }
     catch (error) {

@@ -7,10 +7,7 @@ export const connectDB = async () => {
             throw new Error("MONGODB_URL is not defined in environment variables.");
         }
 
-        await mongoose.connect(MONGODB_URL, {
-            useNewUrlParser: true,
-            useUnifiedTopology: true
-        });
+        await mongoose.connect(MONGODB_URL);
 
         console.log("✅ Database connected");
     } catch (error) {

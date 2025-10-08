@@ -30,9 +30,8 @@ const ProjectSchema = new mongoose.Schema({
         trim:true,
     },
     technologies:{
-        type:Array,
+        type: [String],
         required:[true,"Technologies is required"],
-        trim:true,
     },
     upload_date:{
         type:Date,

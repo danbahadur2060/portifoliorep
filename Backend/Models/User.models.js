@@ -24,7 +24,7 @@ const UserSchema = new mongoose.Schema({
         type:String,
         required:[true,"Password is required"],
         minlength:[4,"Password must be at least 4 characters"],
-        maxlength:[2000,"Password must be at most 20 characters"],
+        maxlength:[2000,"Password must be at most 2000 characters"],
         select:false,
         trim:true
     },

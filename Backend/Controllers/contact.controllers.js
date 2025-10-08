@@ -80,7 +80,7 @@ export const updateContact = async (req, res) => {
             github_profile,
             twitter_profile,
             personal_website,
-        })
+        }, { new: true, runValidators: true })
         await contact.save();
         res.status(200).json({
             success: true,

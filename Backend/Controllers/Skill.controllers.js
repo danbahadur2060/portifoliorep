@@ -58,7 +58,7 @@ export const updateSkill = async (req, res) => {
             technical,
             languages,
             frameworks,
-        },{new:true});
+        },{new:true, runValidators: true});
         if(!skill){
             return res.status(400).json({
                 success: false,
