@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { splitVendorChunkPlugin } from 'vite';
-import { compression } from 'vite-plugin-compression2';
+import compression from 'vite-plugin-compression2';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -14,7 +14,6 @@ export default defineConfig(({ mode }) => {
       splitVendorChunkPlugin(), // Split chunks for better caching
       ...(isProd ? [
         compression({ algorithm: 'gzip' }), // Compress assets in production
-        compression({ algorithm: 'brotli' }) // Brotli compression for modern browsers
       ] : []),
     ],
     resolve: {
@@ -76,7 +75,7 @@ export default defineConfig(({ mode }) => {
           manualChunks: {
             // Split UI components into separate chunks
             'ui': [
-              './src/components/ui',
+              '@/components/ui',
             ],
             // Split vendor chunks for better caching
             'vendor-react': ['react', 'react-dom', 'react-router-dom'],
