@@ -105,7 +105,9 @@ export default defineConfig(({ mode }) => {
       port: 5000,
       open: true,
     },
-    base: "/",
+    // If deployed on Vercel, VERCEL_URL will be provided. Set base so
+    // asset URLs are correct when previewing the deployment domain.
+    base: process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}/` : "/",
     // Enable dependency optimization
     optimizeDeps: {
       include: ["react", "react-dom", "react-router-dom"],
