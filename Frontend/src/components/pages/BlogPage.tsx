@@ -1,50 +1,69 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import { Calendar, Clock, Search, Tag } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { Input } from '../ui/input';
-import { ImageWithFallback } from '../figma/ImageWithFallback';
-import { blogData } from '../../data/blog';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { Calendar, Clock, Search, Tag } from "lucide-react";
+import { Button } from "../ui/button";
+import { Card, CardContent } from "../ui/card";
+import { Badge } from "../ui/badge";
+import { Input } from "../ui/input";
+import { ImageWithFallback } from "../figma/ImageWithFallback";
+import axios from "axios";
+
+interface BlogPost {
+  id: string;
+  title: string;
+  content: string;
+  excerpt: string;
+  image: string;
+  tags: string[];
+  createdAt: string;
+  featured?: boolean;
+}
 
 export function BlogPage() {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [fetchedData, setFetchedData] = useState(null);
+  const [fetchedData, setFetchedData] = useState<BlogPost[]>([]);
 
   useEffect(() => {
-        const fetchBlogData = async () => {
-          const backend = import.meta.env.VITE_BACKEND_URL
-          const response = await axios.get(`${backend}/api/blog`);
-          console.log(response.data);
-          setFetchedData(response.data);
-        };
-        fetchBlogData();
+    const fetchBlogData = async () => {
+      try {
+        const backend = import.meta.env.VITE_BACKEND_URL;
+        const response = await axios.get(`${backend}/api/getblogs`);
+        setFetchedData(response?.data.blogs || []);
+      } catch (error) {
+        console.error("Failed to fetch blogs:", error);
+        setFetchedData([]);
+      }
+    };
+    fetchBlogData();
   }, []);
 
-  // Extract all unique tags from blog post
-
-
-
-
+  // Extract unique tags safely
   const allTags = Array.from(
-    new Set(blogData.posts.flatMap(post => post.tags))
+    new Set(fetchedData.flatMap((post) => post.tags || []))
   );
 
-
-
-
-  const filteredPosts = blogData.posts.filter(post => {
-    const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         post.excerpt.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredPosts = fetchedData.filter((post) => {
+    const matchesSearch =
+      post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      post.excerpt.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesTag = !selectedTag || post.tags.includes(selectedTag);
     return matchesSearch && matchesTag;
   });
 
+  const getTimeAgo = (dateString: string) => {
+    const postDate = new Date(dateString).getTime();
+    const now = Date.now();
+    const diffMs = now - postDate;
 
-  
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((diffMs / (1000 * 60)) % 60);
+
+    if (diffHours > 0)
+      return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
+    return `${diffMinutes} minute${diffMinutes > 1 ? "s" : ""} ago`;
+  };
+
   return (
     <div className="min-h-screen pt-16">
       {/* Header */}
@@ -57,74 +76,68 @@ export function BlogPage() {
           >
             <h1 className="text-4xl md:text-5xl font-bold mb-6">Blog</h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Thoughts, tutorials, and insights from my journey in tech. 
-              Sharing knowledge and learning from the community.
+              Thoughts, tutorials, and insights from my journey in tech. Sharing
+              knowledge and learning from the community.
             </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Search and Filters */}
+      {/* Search and Tags */}
       <section className="px-4 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="space-y-6"
-          >
-            {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search articles..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
+        <div className="max-w-4xl mx-auto space-y-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Search articles..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
 
-            {/* Tags */}
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <Tag className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">Filter by tag:</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
+          <div>
+            <div className="flex items-center gap-3 mb-3">
+              <Tag className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground">
+                Filter by tag:
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant={selectedTag === null ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedTag(null)}
+                className="text-xs"
+              >
+                All
+              </Button>
+              {allTags.map((tag) => (
                 <Button
-                  variant={selectedTag === null ? 'default' : 'outline'}
+                  key={tag}
+                  variant={selectedTag === tag ? "default" : "outline"}
                   size="sm"
-                  onClick={() => setSelectedTag(null)}
+                  onClick={() => setSelectedTag(tag)}
                   className="text-xs"
                 >
-                  All
+                  {tag}
                 </Button>
-                {allTags.map((tag) => (
-                  <Button
-                    key={tag}
-                    variant={selectedTag === tag ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setSelectedTag(tag)}
-                    className="text-xs"
-                  >
-                    {tag}
-                  </Button>
-                ))}
-              </div>
+              ))}
             </div>
+          </div>
 
-            <div className="text-sm text-muted-foreground">
-              {filteredPosts.length} article{filteredPosts.length !== 1 ? 's' : ''} found
-            </div>
-          </motion.div>
+          <div className="text-sm text-muted-foreground">
+            {filteredPosts.length} article
+            {filteredPosts.length !== 1 ? "s" : ""} found
+          </div>
         </div>
       </section>
 
       {/* Blog Posts */}
       <section className="px-4 pb-16">
-        <div className="max-w-4xl mx-auto">
-          <div className="space-y-8">
-            {filteredPosts.map((post, index) => (
+        <div className="max-w-4xl mx-auto space-y-8">
+          {filteredPosts.length > 0 ? (
+            filteredPosts.map((post, index) => (
               <motion.article
                 key={post.id}
                 initial={{ opacity: 0, y: 30 }}
@@ -146,31 +159,32 @@ export function BlogPage() {
                     <div className="md:w-2/3">
                       <CardContent className="p-8 h-full flex flex-col">
                         <div className="flex-1">
-                          <div className="flex items-center text-sm text-muted-foreground mb-3">
-                            <Calendar className="w-4 h-4 mr-2" />
-                            <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
-                            <span className="mx-3">•</span>
-                            <Clock className="w-4 h-4 mr-2" />
-                            <span>{post.readTime}</span>
+                          <div className="flex items-center text-sm text-muted-foreground mb-3 gap-3">
+                            <div className="flex items-center gap-1">
+                              <Calendar className="w-4 h-4" />
+                              <span>
+                                {new Date(post.createdAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Clock className="w-4 h-4" />
+                              <span>{getTimeAgo(post.createdAt)}</span>
+                            </div>
                             {post.featured && (
-                              <>
-                                <span className="mx-3">•</span>
-                                <Badge variant="secondary" className="text-xs">
-                                  Featured
-                                </Badge>
-                              </>
+                              <Badge variant="secondary" className="text-xs">
+                                Featured
+                              </Badge>
                             )}
                           </div>
-                          
+
                           <h2 className="text-2xl font-bold mb-3 hover:text-primary transition-colors cursor-pointer">
                             {post.title}
                           </h2>
-                          
                           <p className="text-muted-foreground mb-6 leading-relaxed">
-                            {post.excerpt}
+                            {post.content.slice(0, 150)}...
                           </p>
                         </div>
-                        
+
                         <div className="flex items-center justify-between">
                           <div className="flex flex-wrap gap-2">
                             {post.tags.map((tag) => (
@@ -193,10 +207,8 @@ export function BlogPage() {
                   </div>
                 </Card>
               </motion.article>
-            ))}
-          </div>
-
-          {filteredPosts.length === 0 && (
+            ))
+          ) : (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -205,7 +217,8 @@ export function BlogPage() {
               <div className="text-4xl mb-4">📝</div>
               <h3 className="text-xl font-semibold mb-2">No articles found</h3>
               <p className="text-muted-foreground">
-                Try adjusting your search or filters to find what you're looking for.
+                Try adjusting your search or filters to find what you're looking
+                for.
               </p>
             </motion.div>
           )}
@@ -222,7 +235,8 @@ export function BlogPage() {
           >
             <h2 className="text-2xl font-bold mb-4">Stay Updated</h2>
             <p className="text-muted-foreground mb-6">
-              Get notified when I publish new articles. No spam, unsubscribe at any time.
+              Get notified when I publish new articles. No spam, unsubscribe at
+              any time.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
               <Input placeholder="Enter your email" className="flex-1" />

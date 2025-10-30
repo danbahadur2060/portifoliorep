@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Textarea } from '../ui/textarea';
-import { Label } from '../ui/label';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { Upload, Edit3, Check, X } from 'lucide-react';
-import { ImageWithFallback } from '../figma/ImageWithFallback';
+import React, { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { Label } from "../ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Upload, Edit3, Check, X, Loader2 } from "lucide-react";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 interface AboutData {
+  _id?: string;
   name: string;
   title: string;
   bio: string;
@@ -17,33 +19,140 @@ interface AboutData {
   email: string;
 }
 
-interface AboutSectionProps {
-  data: AboutData;
-  onChange: (data: AboutData) => void;
-}
-
-export function AboutSection({ data, onChange }: AboutSectionProps) {
+export function AboutSection() {
+  const backend = import.meta.env.VITE_BACKEND_URL!;
+  const [data, setData] = useState<AboutData | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState<AboutData>(data);
+  const [editData, setEditData] = useState<AboutData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-  const handleSave = () => {
-    onChange(editData);
-    setIsEditing(false);
+  useEffect(() => {
+    fetchAboutData();
+  }, []);
+
+  const fetchAboutData = async () => {
+    try {
+      const res = await axios.get(`${backend}/api/getabout`);
+      console.log("About data from backend:", res.data);
+      const aboutData = res.data.about[0];
+      if (aboutData) {
+        console.log("Setting about data:", aboutData);
+        setData(aboutData);
+        setEditData(aboutData);
+      } else {
+        console.log("No about data found, creating new entry");
+        // No data exists, prepare for creation
+        setData(null);
+        setEditData({
+          name: "",
+          title: "",
+          bio: "",
+          profileImage: "",
+          location: "",
+          email: "",
+        });
+        setIsEditing(true);
+      }
+    } catch (err: any) {
+      console.error("Error fetching about data:", err);
+      toast.error(err.response?.data?.message || "Error fetching about data");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!editData) return;
+
+    setIsSaving(true);
+    const token = localStorage.getItem("token");
+
+    try {
+      const formData = new FormData();
+      formData.append("name", editData.name);
+      formData.append("title", editData.title);
+      formData.append("bio", editData.bio);
+      formData.append("email", editData.email);
+      formData.append("location", editData.location || "");
+
+      if (selectedFile) {
+        formData.append("profile_pic", selectedFile);
+      }
+
+      let res;
+      if (data?._id) {
+        // Update existing
+        console.log("Updating about with ID:", data._id);
+        res = await axios.put(
+          `${backend}/api/updateabout/${data._id}`,
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+        console.log("Update response:", res.data);
+      } else {
+        // Create new
+        if (!selectedFile) {
+          toast.error("Profile image is required");
+          setIsSaving(false);
+          return;
+        }
+        console.log("Creating new about entry");
+        res = await axios.post(`${backend}/api/createabout`, formData, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
+          },
+        });
+        console.log("Create response:", res.data);
+      }
+
+      console.log("Saved about data:", res.data.about);
+      setData(res.data.about);
+      setEditData(res.data.about);
+      setIsEditing(false);
+      setSelectedFile(null);
+      toast.success(res.data.message);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Error saving about data");
+      console.error(err);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
-    setEditData(data);
-    setIsEditing(false);
+    if (data) {
+      setEditData(data);
+      setIsEditing(false);
+      setSelectedFile(null);
+    }
   };
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // In a real app, you would upload to a file service
+      setSelectedFile(file);
       const imageUrl = URL.createObjectURL(file);
-      setEditData({ ...editData, profileImage: imageUrl });
+      setEditData({ ...editData!, profileImage: imageUrl });
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!editData) return null;
 
   return (
     <div className="space-y-6">
@@ -52,14 +161,30 @@ export function AboutSection({ data, onChange }: AboutSectionProps) {
         <div className="flex gap-2">
           {isEditing ? (
             <>
-              <Button onClick={handleSave} size="sm">
-                <Check className="h-4 w-4 mr-2" />
-                Save
+              <Button onClick={handleSave} size="sm" disabled={isSaving}>
+                {isSaving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Check className="h-4 w-4 mr-2" />
+                    Save
+                  </>
+                )}
               </Button>
-              <Button onClick={handleCancel} variant="outline" size="sm">
-                <X className="h-4 w-4 mr-2" />
-                Cancel
-              </Button>
+              {data && (
+                <Button
+                  onClick={handleCancel}
+                  variant="outline"
+                  size="sm"
+                  disabled={isSaving}
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Cancel
+                </Button>
+              )}
             </>
           ) : (
             <Button onClick={() => setIsEditing(true)} size="sm">
@@ -79,8 +204,15 @@ export function AboutSection({ data, onChange }: AboutSectionProps) {
           <CardContent className="space-y-4">
             <div className="flex flex-col items-center space-y-4">
               <Avatar className="h-64 w-64">
-                <AvatarImage src={isEditing ? editData.profileImage : data.profileImage} />
-                <AvatarFallback>{data.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                <AvatarImage src={editData.profileImage} />
+                <AvatarFallback>
+                  {editData.name
+                    ? editData.name
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                    : "?"}
+                </AvatarFallback>
               </Avatar>
               {isEditing && (
                 <div className="flex flex-col items-center space-y-2">
@@ -88,7 +220,7 @@ export function AboutSection({ data, onChange }: AboutSectionProps) {
                     <Button variant="outline" size="sm" asChild>
                       <span>
                         <Upload className="h-4 w-4 mr-2" />
-                        Upload New Image
+                        {selectedFile ? "Change Image" : "Upload New Image"}
                       </span>
                     </Button>
                   </Label>
@@ -99,6 +231,11 @@ export function AboutSection({ data, onChange }: AboutSectionProps) {
                     onChange={handleImageUpload}
                     className="hidden"
                   />
+                  {selectedFile && (
+                    <p className="text-sm text-green-600">
+                      {selectedFile.name}
+                    </p>
+                  )}
                   <p className="text-sm text-muted-foreground">
                     Recommended: 400x400px, max 2MB
                   </p>
@@ -115,30 +252,38 @@ export function AboutSection({ data, onChange }: AboutSectionProps) {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name">Full Name *</Label>
               {isEditing ? (
                 <Input
                   id="name"
                   value={editData.name}
-                  onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                  onChange={(e) =>
+                    setEditData({ ...editData, name: e.target.value })
+                  }
                   placeholder="Enter your full name"
                 />
               ) : (
-                <p className="py-2 px-3 bg-muted rounded-md">{data.name}</p>
+                <p className="py-2 px-3 bg-muted rounded-md">
+                  {data?.name || "Not set"}
+                </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="title">Professional Title</Label>
+              <Label htmlFor="title">Professional Title *</Label>
               {isEditing ? (
                 <Input
                   id="title"
                   value={editData.title}
-                  onChange={(e) => setEditData({ ...editData, title: e.target.value })}
+                  onChange={(e) =>
+                    setEditData({ ...editData, title: e.target.value })
+                  }
                   placeholder="e.g., Full Stack Developer"
                 />
               ) : (
-                <p className="py-2 px-3 bg-muted rounded-md">{data.title}</p>
+                <p className="py-2 px-3 bg-muted rounded-md">
+                  {data?.title || "Not set"}
+                </p>
               )}
             </div>
 
@@ -148,26 +293,34 @@ export function AboutSection({ data, onChange }: AboutSectionProps) {
                 <Input
                   id="location"
                   value={editData.location}
-                  onChange={(e) => setEditData({ ...editData, location: e.target.value })}
+                  onChange={(e) =>
+                    setEditData({ ...editData, location: e.target.value })
+                  }
                   placeholder="e.g., San Francisco, CA"
                 />
               ) : (
-                <p className="py-2 px-3 bg-muted rounded-md">{data.location}</p>
+                <p className="py-2 px-3 bg-muted rounded-md">
+                  {data?.location || "Not set"}
+                </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email *</Label>
               {isEditing ? (
                 <Input
                   id="email"
                   type="email"
                   value={editData.email}
-                  onChange={(e) => setEditData({ ...editData, email: e.target.value })}
+                  onChange={(e) =>
+                    setEditData({ ...editData, email: e.target.value })
+                  }
                   placeholder="your.email@example.com"
                 />
               ) : (
-                <p className="py-2 px-3 bg-muted rounded-md">{data.email}</p>
+                <p className="py-2 px-3 bg-muted rounded-md">
+                  {data?.email || "Not set"}
+                </p>
               )}
             </div>
           </CardContent>
@@ -181,18 +334,20 @@ export function AboutSection({ data, onChange }: AboutSectionProps) {
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
-            <Label htmlFor="bio">About You</Label>
+            <Label htmlFor="bio">About You *</Label>
             {isEditing ? (
               <Textarea
                 id="bio"
                 value={editData.bio}
-                onChange={(e) => setEditData({ ...editData, bio: e.target.value })}
+                onChange={(e) =>
+                  setEditData({ ...editData, bio: e.target.value })
+                }
                 placeholder="Tell people about yourself, your experience, and what you're passionate about..."
                 rows={6}
               />
             ) : (
               <div className="py-4 px-3 bg-muted rounded-md">
-                <p className="whitespace-pre-wrap">{data.bio}</p>
+                <p className="whitespace-pre-wrap">{data?.bio || "Not set"}</p>
               </div>
             )}
           </div>

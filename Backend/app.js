@@ -1,10 +1,10 @@
-import express from 'express';
-import cookieParser from 'cookie-parser';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
-import { router } from './Routes/index.routes.js';
+import express from "express";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import dotenv from "dotenv";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import { router } from "./Routes/index.routes.js";
 
 dotenv.config();
 export const app = express();
@@ -16,46 +16,38 @@ app.use(helmet());
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs
-  message: 'Too many requests from this IP, please try again later.'
+  message: "Too many requests from this IP, please try again later.",
 });
-app.use('/api', limiter);
+app.use("/api", limiter);
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
 
 // CORS configuration
-const allowedOrigins = ["http://localhost:5000", "http://localhost:3000"];
-app.use(cors({
-    origin: function(origin, callback) {
-        // Allow requests with no origin (like mobile apps, curl requests)
-        if (!origin) return callback(null, true);
-        
-        if (allowedOrigins.indexOf(origin) !== -1 || !origin) {
-            callback(null, true);
-        } else {
-            callback(null, true); // Allow all origins for now
-        }
-    },
-    credentials: true
-}));
 
-app.use('/api', router);
+app.use(
+  cors({
+    origin: "*",
+  })
+);
 
-app.get("/",(req,res)=>{
-    return res.send("Backend is running")
-})
+app.use("/api", router);
+
+app.get("/", (req, res) => {
+  return res.send("Backend is running");
+});
 
 // Global error handler
 app.use((err, req, res, next) => {
   const status = err.status || 500;
-  const message = err.message || 'Internal Server Error';
-  
+  const message = err.message || "Internal Server Error";
+
   console.error(err.stack);
-  
+
   res.status(status).json({
     success: false,
     message,
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+    ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
   });
 });

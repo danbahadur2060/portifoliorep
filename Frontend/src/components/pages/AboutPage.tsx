@@ -1,13 +1,13 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import { Mail, MapPin, Calendar, Code, Coffee, Music } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { ImageWithFallback } from '../figma/ImageWithFallback';
-import { Progress } from '../ui/progress';
-import { contentData } from '../../data/content';
-import { Link } from 'react-router-dom';
+import React from "react";
+import { motion } from "motion/react";
+import { Mail, MapPin, Calendar, Code, Coffee, Music } from "lucide-react";
+import { Button } from "../ui/button";
+import { Card, CardContent } from "../ui/card";
+import { Badge } from "../ui/badge";
+import { ImageWithFallback } from "../figma/ImageWithFallback";
+import { Progress } from "../ui/progress";
+import { contentData } from "../../data/content";
+import { Link } from "react-router-dom";
 interface AboutPageProps {
   onPageChange: (page: string) => void;
 }
@@ -16,16 +16,20 @@ export function AboutPage() {
   const { personal, skills, experience } = contentData;
 
   const interests = [
-    { icon: Code, label: 'Coding', description: 'Always learning new technologies' },
-    { icon: Coffee, label: 'Coffee', description: 'Fuel for productivity' },
-    { icon: Music, label: 'Music', description: 'Inspiration for creativity' }
+    {
+      icon: Code,
+      label: "Coding",
+      description: "Always learning new technologies",
+    },
+    { icon: Coffee, label: "Coffee", description: "Fuel for productivity" },
+    { icon: Music, label: "Music", description: "Inspiration for creativity" },
   ];
 
   const stats = [
-    { label: 'Years of Experience', value: '3+' },
-    { label: 'Projects Completed', value: '50+' },
-    { label: 'Happy Clients', value: '25+' },
-    { label: 'Coffee Consumed', value: '∞' }
+    { label: "Years of Experience", value: "3+" },
+    { label: "Projects Completed", value: "10+" },
+    { label: "Happy Clients", value: "25+" },
+    { label: "Coffee Consumed", value: "∞" },
   ];
 
   return (
@@ -41,7 +45,8 @@ export function AboutPage() {
           >
             <h1 className="text-4xl md:text-5xl font-bold mb-6">About Me</h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Get to know the person behind the code. My journey, experiences, and what drives me.
+              Get to know the person behind the code. My journey, experiences,
+              and what drives me.
             </p>
           </motion.div>
 
@@ -75,14 +80,10 @@ export function AboutPage() {
                 </div>
               </div>
 
-<Link to="/contact">
-              <Button
-                size="lg"
-               
-                className="w-full lg:w-auto"
-              >
-                Let's Work Together
-              </Button>
+              <Link to="/contact">
+                <Button size="lg" className="w-full lg:w-auto">
+                  Let's Work Together
+                </Button>
               </Link>
             </motion.div>
 
@@ -97,20 +98,24 @@ export function AboutPage() {
                 <h2 className="text-2xl font-bold mb-4">My Story</h2>
                 <div className="space-y-4 text-muted-foreground leading-relaxed">
                   <p>
-                    I'm a passionate full-stack developer with over 5 years of experience 
-                    creating digital solutions that make a difference. My journey started 
-                    with a curiosity about how websites work, and it quickly evolved into 
-                    a love for building complex applications that solve real-world problems.
+                    I'm a passionate full-stack developer with over 3 years of
+                    experience creating digital solutions that make a
+                    difference. My journey started with a curiosity about how
+                    websites work, and it quickly evolved into a love for
+                    building complex applications that solve real-world
+                    problems.
                   </p>
                   <p>
-                    I believe in writing clean, maintainable code and creating user 
-                    experiences that are both beautiful and functional. When I'm not 
-                    coding, you can find me exploring new technologies, contributing to 
-                    open source projects, or sharing knowledge with the developer community.
+                    I believe in writing clean, maintainable code and creating
+                    user experiences that are both beautiful and functional.
+                    When I'm not coding, you can find me exploring new
+                    technologies, contributing to open source projects, or
+                    sharing knowledge with the developer community.
                   </p>
                   <p>
-                    I'm always excited to take on new challenges and work with teams 
-                    that share my passion for creating exceptional digital experiences.
+                    I'm always excited to take on new challenges and work with
+                    teams that share my passion for creating exceptional digital
+                    experiences.
                   </p>
                 </div>
               </div>
@@ -168,8 +173,8 @@ export function AboutPage() {
                         {85 + Math.floor(Math.random() * 15)}%
                       </span>
                     </div>
-                    <Progress 
-                      value={85 + Math.floor(Math.random() * 15)} 
+                    <Progress
+                      value={85 + Math.floor(Math.random() * 15)}
                       className="h-2"
                     />
                   </motion.div>
@@ -228,7 +233,7 @@ export function AboutPage() {
           </motion.div>
 
           <div className="space-y-8">
-            {experience.map((job, index) => (
+            {/* {experience.map((job, index) => (
               <motion.div
                 key={job.company}
                 initial={{ opacity: 0, y: 30 }}
@@ -240,7 +245,9 @@ export function AboutPage() {
                   <CardContent className="p-8">
                     <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
                       <div>
-                        <h3 className="text-xl font-semibold">{job.position}</h3>
+                        <h3 className="text-xl font-semibold">
+                          {job.position}
+                        </h3>
                         <p className="text-lg text-primary">{job.company}</p>
                       </div>
                       <Badge variant="secondary" className="w-fit">
@@ -254,7 +261,7 @@ export function AboutPage() {
                   <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-primary/50" />
                 </Card>
               </motion.div>
-            ))}
+            ))} */}
           </div>
         </div>
       </section>

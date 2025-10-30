@@ -50,7 +50,10 @@ import {
 import {
   createBlog,
   getAllBlogs,
+  updateBlog,
+  deleteBlog,
 } from "../Controllers/Blog.controllers.js";
+import { getDashboardStats } from "../Controllers/Dashboard.controllers.js";
 import { auth } from "../Middlewares/auth.middlewares.js";
 
 export const router = express.Router();
@@ -154,6 +157,15 @@ router.delete("/deleteexperience/:id", auth, deleteExperience);
 // Blog routes
 router.post("/createblog", auth, upload.single("image"), createBlog);
 router.get("/getblogs", getAllBlogs);
+router.put("/updateblog/:id", auth, upload.single("image"), updateBlog);
+router.delete("/deleteblog/:id", auth, deleteBlog);
 
 // http://localhost:3000/api/createblog
 // http://localhost:3000/api/getblogs
+// http://localhost:3000/api/updateblog/:id
+// http://localhost:3000/api/deleteblog/:id
+
+// Dashboard routes
+router.get("/dashboard/stats", auth, getDashboardStats);
+
+// http://localhost:3000/api/dashboard/stats

@@ -11,10 +11,7 @@ const ContactSchema = new mongoose.Schema({
     },
     phone:{
         type:String,
-        required:[true,"Phone is required"],
-        unique:true,
         trim:true,
-        match:[/^[0-9]{10}$/, 'Please fill a valid phone number'],
     },
     linkedin_profile:{
         type:String,
@@ -30,13 +27,6 @@ const ContactSchema = new mongoose.Schema({
     },
     personal_website:{
         type:String,
-        trim:true,
-    },
-    message:{
-        type:String,
-        required:[true,"Message is required"],
-        minlength:[10,"Message must be at least 10 characters"],
-        maxlength:[200,"Message must be at most 200 characters"],
         trim:true,
     },
 }, {timestamps: true})

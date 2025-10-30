@@ -1,5 +1,7 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer, toast } from "react-toastify";
 import { Card, CardContent } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -9,57 +11,118 @@ import { Badge } from "../ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Plus, Edit3, Trash2, ExternalLink, Github, X } from "lucide-react";
 import { ImageWithFallback } from "../figma/ImageWithFallback";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import axios from "axios";
 
+// ✅ TypeScript interface
+interface Project {
+  _id?: string;
+  title: string;
+  description: string;
+  image: string;
+  technologies: string[];
+  liveUrl: string;
+  sourceUrl: string;
+  category?: string;
+  featured?: boolean;
+}
+
+// ✅ Project categories
+const PROJECT_CATEGORIES = [
+  "Full-Stack",
+  "Frontend",
+  "Backend",
+  "Mobile App",
+  "AI/ML",
+  "Data Science",
+  "E-Commerce",
+  "Python",
+  "JavaScript",
+  "React",
+  "Node.js",
+  "DevOps",
+  "Blockchain",
+  "Game Development",
+  "Other",
+];
+
 export function ProjectsSection() {
-  const [projects, setProjects] = useState<any[]>([]);
-  const [newProject, setNewProject] = useState<any | null>(null);
+  const backend = import.meta.env.VITE_BACKEND_URL!;
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [newProject, setNewProject] = useState<Project | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [newTech, setNewTech] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  // ✅ Load all projects on mount
+  // ✅ Fetch projects
   useEffect(() => {
     const fetchProjects = async () => {
       const token = localStorage.getItem("token");
       try {
-        const res = await axios.get("http://localhost:3000/api/getallproject", {
+        const res = await axios.get(`${backend}/api/getallproject`, {
           headers: { Authorization: `Bearer ${token}` },
-        }).then((res)=>{
-          setProjects(res.data.projects);
-        }).catch((err)=>{
-          toast.error(err.response.data.message);
-        })
-      } catch (err) {
-        console.error("Error fetching projects", err);
+        });
+
+        const projectsData = res.data.projects.map((project: any) => ({
+          ...project,
+          technologies: Array.isArray(project.technologies)
+            ? project.technologies
+            : typeof project.technologies === "string"
+            ? JSON.parse(project.technologies)
+            : [],
+          category: project.category || "Other",
+          featured: project.featured === true || project.featured === "true",
+        }));
+
+        setProjects(projectsData);
+      } catch (err: any) {
+        toast.error(err.response?.data?.message || "Error fetching projects");
+        console.error(err);
       }
     };
     fetchProjects();
-  }, []);
+  }, [backend]);
 
   // ✅ Add Technology
   const addTechnology = () => {
-    if (newTech && newProject && !newProject.technologies.includes(newTech)) {
-      setNewProject({
-        ...newProject,
-        technologies: [...newProject.technologies, newTech],
-      });
-      setNewTech("");
+    if (newTech && newProject) {
+      const techs = newProject.technologies || [];
+      if (!techs.includes(newTech)) {
+        setNewProject({ ...newProject, technologies: [...techs, newTech] });
+        setNewTech("");
+      }
     }
   };
 
   // ✅ Remove Technology
   const removeTechnology = (tech: string) => {
-    if (newProject) {
+    if (newProject && newProject.technologies) {
       setNewProject({
         ...newProject,
-        technologies: newProject.technologies.filter((t: string) => t !== tech),
+        technologies: newProject.technologies.filter((t) => t !== tech),
       });
     }
   };
 
-  // ✅ Add Project (open dialog)
+  // ✅ Form validation
+  const isFormValid = () => {
+    if (!newProject) return false;
+    return (
+      newProject.title.trim() !== "" &&
+      newProject.description.trim() !== "" &&
+      (newProject.image.trim() !== "" || selectedFile !== null) &&
+      newProject.technologies.length > 0
+    );
+  };
+
+  // ✅ Open dialog for adding project
   function handleAddProject() {
     setNewProject({
       title: "",
@@ -68,101 +131,118 @@ export function ProjectsSection() {
       technologies: [],
       liveUrl: "",
       sourceUrl: "",
+      category: "Other",
+      featured: false,
     });
     setSelectedFile(null);
     setIsDialogOpen(true);
   }
 
-  // ✅ Edit Project
-  function handleEditProject(project: any) {
+  // ✅ Edit project
+  function handleEditProject(project: Project) {
     setNewProject(project);
     setIsDialogOpen(true);
   }
 
-  // ✅ Delete Project
-  async function handleDeleteProject(id: string) {
+  // ✅ Delete project
+  async function handleDeleteProject(id?: string) {
+    if (!id) return;
     const token = localStorage.getItem("token");
     try {
-      await axios.delete(`http://localhost:3000/api/deleteproject/${id}`, {
-        headers: { "Authorization": `Bearer ${token}` },
-      }).then((res) => {
-        toast.success(res.data.message);
-        setProjects(projects.filter((p) => p._id !== id));
-      }).then(() => {
-        setIsDialogOpen(false);
-      }).catch((err) => {
-        toast.error(err.response.data.message);
+      const res = await axios.delete(`${backend}/api/deleteproject/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-    } catch (err) {
-      toast.error(err.response.data.message);
+      toast.success(res.data.message);
+      setProjects(projects.filter((p) => p._id !== id));
+      setIsDialogOpen(false);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Error deleting project");
     }
   }
 
-  // ✅ Save Project (Create or Update with File Upload)
+  // ✅ Save project (create/update)
   async function handleSaveProject() {
-    if (!newProject) return;
+    if (!newProject || !isFormValid()) return;
+    setIsLoading(true);
     const token = localStorage.getItem("token");
 
     try {
-      const formData = new FormData();
-      formData.append("title", newProject.title);
-      formData.append("description", newProject.description);
-      formData.append("liveUrl", newProject.liveUrl);
-      formData.append("sourceUrl", newProject.sourceUrl);
-      formData.append("technologies", newProject.technologies);
+      let res;
+      const payload: any = {
+        title: newProject.title,
+        description: newProject.description,
+        liveUrl: newProject.liveUrl,
+        sourceUrl: newProject.sourceUrl,
+        category: newProject.category || "Other",
+        featured: !!newProject.featured,
+        technologies: newProject.technologies || [],
+      };
+
       if (selectedFile) {
-        formData.append("image", selectedFile); // 👈 backend req.file("image")
+        // Use FormData for image upload
+        const formData = new FormData();
+        Object.keys(payload).forEach((key) => {
+          if (key === "technologies") {
+            payload.technologies.forEach((tech: string) =>
+              formData.append("technologies", tech)
+            );
+          } else {
+            formData.append(key, payload[key]);
+          }
+        });
+        formData.append("image", selectedFile);
+
+        if (newProject._id) {
+          res = await axios.put(
+            `${backend}/api/updateproject/${newProject._id}`,
+            formData,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+        } else {
+          res = await axios.post(`${backend}/api/createproject`, formData, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        }
+      } else {
+        // Send JSON if no image file
+        if (newProject._id) {
+          res = await axios.put(
+            `${backend}/api/updateproject/${newProject._id}`,
+            payload,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+        } else {
+          res = await axios.post(`${backend}/api/createproject`, payload, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        }
       }
 
-      let res;
       if (newProject._id) {
-        // update project
-        res = await axios.put(
-          `http://localhost:3000/api/updateproject/${newProject._id}`,
-          formData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        ).then((res) => {
-          toast.success(res.data.message);
-        }).catch((err) => {
-          toast.error(err.response.data.message);
-        });
         setProjects(
-          projects.map((p) =>
-            p._id === newProject._id ? res.data.project : p
-          )
+          projects.map((p) => (p._id === newProject._id ? res.data.project : p))
         );
       } else {
-        // create project
-        res = await axios.post(
-          "http://localhost:3000/api/createproject",
-          formData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        ).then((res) => {
-          toast.success(res.data.message);
-        }).catch((err) => {
-          toast.error(err.response.data.message);
-        });
         setProjects([...projects, res.data.project]);
       }
+
+      toast.success(res.data.message);
       setIsDialogOpen(false);
       setNewProject(null);
       setSelectedFile(null);
-    } catch (err) {
-      toast.error(err.response.data.message);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Error saving project");
+      console.error(err);
+    } finally {
+      setIsLoading(false);
     }
   }
 
-  // ✅ File Upload Handler
+  // ✅ Handle image upload
   function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     if (e.target.files && e.target.files[0]) {
       setSelectedFile(e.target.files[0]);
@@ -182,7 +262,7 @@ export function ProjectsSection() {
         </Button>
       </div>
 
-      {/* ✅ Projects Grid */}
+      {/* Projects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {projects.map((project) => (
           <Card key={project._id} className="overflow-hidden">
@@ -198,26 +278,51 @@ export function ProjectsSection() {
                   No Image
                 </div>
               )}
+              {project.featured && (
+                <div className="absolute top-2 right-2">
+                  <Badge className="bg-yellow-500 text-white">
+                    ⭐ Featured
+                  </Badge>
+                </div>
+              )}
             </div>
             <CardContent className="p-4">
-              <h3 className="font-semibold mb-2">{project.title}</h3>
-              <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
-                {project.description}
-              </p>
-
-              <div className="flex flex-wrap gap-1 mb-4">
-                {project.technologies.slice(0, 3).map((tech: string) => (
-                  <Badge key={tech} variant="secondary" className="text-xs">
-                    {tech}
-                  </Badge>
-                ))}
-                {project.technologies.length > 3 && (
+              <div className="flex items-start justify-between mb-2">
+                <h3 className="font-semibold">{project.title}</h3>
+                {project.category && (
                   <Badge variant="outline" className="text-xs">
-                    +{project.technologies.length - 3}
+                    {project.category}
                   </Badge>
                 )}
               </div>
-
+              <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
+                {project.description}
+              </p>
+              <div className="flex flex-wrap gap-1 mb-4 min-h-[24px]">
+                {Array.isArray(project.technologies) &&
+                project.technologies.length > 0 ? (
+                  <>
+                    {project.technologies.slice(0, 3).map((tech, idx) => (
+                      <Badge
+                        key={`${tech}-${idx}`}
+                        variant="secondary"
+                        className="text-xs"
+                      >
+                        {tech}
+                      </Badge>
+                    ))}
+                    {project.technologies.length > 3 && (
+                      <Badge variant="outline" className="text-xs">
+                        +{project.technologies.length - 3}
+                      </Badge>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-xs text-muted-foreground italic">
+                    No technologies listed
+                  </span>
+                )}
+              </div>
               <div className="flex items-center justify-between">
                 <div className="flex gap-2">
                   {project.liveUrl && (
@@ -270,14 +375,13 @@ export function ProjectsSection() {
           <CardContent className="p-12 text-center">
             <p className="text-muted-foreground mb-4">No projects added yet</p>
             <Button onClick={handleAddProject}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Your First Project
+              <Plus className="h-4 w-4 mr-2" /> Add Your First Project
             </Button>
           </CardContent>
         </Card>
       )}
 
-      {/* ✅ Project Dialog */}
+      {/* Project Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -290,98 +394,125 @@ export function ProjectsSection() {
             <div className="space-y-4">
               {/* Title */}
               <div className="space-y-2">
-                <Label htmlFor="project-title">Project Title</Label>
+                <Label htmlFor="project-title">Project Title *</Label>
                 <Input
                   id="project-title"
                   value={newProject.title}
                   onChange={(e) =>
                     setNewProject({ ...newProject, title: e.target.value })
                   }
-                  placeholder="My Awesome Project"
                 />
               </div>
 
               {/* Description */}
               <div className="space-y-2">
-                <Label htmlFor="project-description">Description</Label>
+                <Label htmlFor="project-description">Description *</Label>
                 <Textarea
                   id="project-description"
                   value={newProject.description}
                   onChange={(e) =>
-                    setNewProject({ ...newProject, description: e.target.value })
+                    setNewProject({
+                      ...newProject,
+                      description: e.target.value,
+                    })
                   }
-                  placeholder="Describe your project..."
                   rows={4}
                 />
               </div>
 
-              {/* Image Upload */}
+              {/* Category */}
               <div className="space-y-2">
-                <Label htmlFor="project-image">Project Image</Label>
-                <div className="space-y-2">
-                  <Input
-                    id="project-image"
-                    value={newProject.image}
-                    onChange={(e) =>
-                      setNewProject({ ...newProject, image: e.target.value })
-                    }
-                    placeholder="Image URL or upload below"
+                <Label htmlFor="project-category">Category</Label>
+                <Select
+                  value={newProject.category}
+                  onValueChange={(value: string) =>
+                    setNewProject({ ...newProject, category: value })
+                  }
+                >
+                  <SelectTrigger id="project-category">
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PROJECT_CATEGORIES.map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {cat}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Image */}
+              <div className="space-y-2">
+                <Label>Project Image *</Label>
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="image-upload" className="cursor-pointer">
+                    <Button variant="outline" size="sm" asChild>
+                      <span>Upload Image</span>
+                    </Button>
+                  </Label>
+                  <input
+                    id="image-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
                   />
-                  <div className="flex items-center gap-2">
-                    <Label htmlFor="image-upload" className="cursor-pointer">
-                      <Button variant="outline" size="sm" asChild>
-                        <span>Upload Image</span>
-                      </Button>
-                    </Label>
-                    <input
-                      id="image-upload"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="hidden"
-                      name="image"
-                    />
-                    {selectedFile && (
-                      <span className="text-sm text-muted-foreground">
-                        {selectedFile.name}
-                      </span>
-                    )}
-                  </div>
+                  {selectedFile && <span>{selectedFile.name}</span>}
                 </div>
+                <Input
+                  value={newProject.image}
+                  onChange={(e) =>
+                    setNewProject({ ...newProject, image: e.target.value })
+                  }
+                  placeholder="Or provide image URL"
+                />
               </div>
 
               {/* Technologies */}
               <div className="space-y-2">
-                <Label>Technologies Used</Label>
+                <Label>Technologies Used *</Label>
                 <div className="flex gap-2 mb-2">
                   <Input
                     value={newTech}
                     onChange={(e) => setNewTech(e.target.value)}
-                    placeholder="Add technology"
+                    placeholder="e.g., React, Node.js"
                     onKeyDown={(e) =>
                       e.key === "Enter" && (e.preventDefault(), addTechnology())
                     }
                   />
-                  <Button onClick={addTechnology} size="sm">
-                    Add
+                  <Button
+                    onClick={addTechnology}
+                    size="sm"
+                    disabled={!newTech.trim()}
+                  >
+                    <Plus className="h-4 w-4" />
                   </Button>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {newProject.technologies.map((tech: string) => (
-                    <Badge
-                      key={tech}
-                      variant="secondary"
-                      className="flex items-center gap-1"
-                    >
-                      {tech}
-                      <button
-                        onClick={() => removeTechnology(tech)}
-                        className="ml-1 hover:text-destructive"
+                <div className="flex flex-wrap gap-2 min-h-[40px] p-2 border rounded-md">
+                  {Array.isArray(newProject.technologies) &&
+                  newProject.technologies.length > 0 ? (
+                    newProject.technologies.map((tech, idx) => (
+                      <Badge
+                        key={`${tech}-${idx}`}
+                        variant="secondary"
+                        className="flex items-center gap-1 px-3 py-1"
                       >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </Badge>
-                  ))}
+                        {tech}
+                        <button
+                          type="button"
+                          onClick={() => removeTechnology(tech)}
+                        >
+                          <X className="h-3 w-3 ml-1 hover:text-destructive transition-colors" />
+                        </button>
+                      </Badge>
+                    ))
+                  ) : (
+                    <span className="text-sm text-muted-foreground italic">
+                      No technologies added yet. Type and press Enter or click
+                      Add.
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -414,23 +545,60 @@ export function ProjectsSection() {
                 </div>
               </div>
 
+              {/* Featured Toggle */}
+              <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
+                <div className="space-y-0.5">
+                  <Label className="text-base font-semibold">
+                    ⭐ Featured Project
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Display this project prominently on your homepage
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant={newProject.featured ? "default" : "outline"}
+                  size="sm"
+                  onClick={() =>
+                    setNewProject({
+                      ...newProject,
+                      featured: !newProject.featured,
+                    })
+                  }
+                >
+                  {newProject.featured ? "Featured" : "Not Featured"}
+                </Button>
+              </div>
+
+              {/* Dialog actions */}
               <div className="flex justify-end gap-2 pt-4">
                 <Button
                   variant="outline"
                   onClick={() => setIsDialogOpen(false)}
+                  disabled={isLoading}
                 >
                   Cancel
                 </Button>
-                <Button onClick={handleSaveProject}>
-                  {newProject._id ? "Update Project" : "Add Project"}
+                <Button
+                  onClick={handleSaveProject}
+                  disabled={!isFormValid() || isLoading}
+                >
+                  {isLoading ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+                      {newProject._id ? "Updating..." : "Adding..."}
+                    </>
+                  ) : (
+                    <>{newProject._id ? "Update Project" : "Add Project"}</>
+                  )}
                 </Button>
               </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
-              <ToastContainer />
 
+      <ToastContainer />
     </div>
   );
 }

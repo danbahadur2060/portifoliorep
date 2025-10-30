@@ -163,7 +163,7 @@ export function Navigation({ currentPage, onPageChange }: NavigationProps) {
               <div className="w-px h-6 bg-border mx-2" />
 
               <DropdownMenu>
-                <DropdownMenuTrigger>
+                <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm" className="gap-2">
                     <SunSnow className="w-4 h-4" />
                     <span className="text-xs">

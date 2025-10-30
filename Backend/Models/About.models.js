@@ -30,6 +30,10 @@ const AboutSchema = new mongoose.Schema({
         maxlength:[200,"Biography must be at most 200 characters"],
         trim:true,
     },
+    location:{
+        type:String,
+        trim:true,
+    },
     profileImage:{
         type:String,
         default:"https://cdn2.vectorstock.com/i/1000x1000/17/61/male-avatar-profile-picture-vector-10211761.jpg",

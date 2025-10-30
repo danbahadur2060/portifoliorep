@@ -5,7 +5,6 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   Download,
-  Mail,
   MapPin,
   Github,
   Linkedin,
@@ -14,6 +13,7 @@ import {
   Zap,
   Star,
   Users,
+  Tag,
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
@@ -25,9 +25,20 @@ import { blogData } from "../../data/blog";
 import axios from "axios";
 import { Link } from "react-router-dom";
 
+type Personal = {
+  name?: string;
+  position?: string;
+  summary?: string;
+  description?: string;
+  profile_pic?: string;
+  avatar?: string;
+  social?: { github?: string; linkedin?: string; twitter?: string };
+  location?: string;
+  skills?: string[];
+};
+
 export function HomePage() {
-  // safe defaults so UI doesn't crash before fetch completes
-  const defaultPersonal = {
+  const defaultPersonal: Personal = {
     name: "",
     position: "",
     summary: "",
@@ -35,44 +46,85 @@ export function HomePage() {
     profile_pic: "",
     avatar: "",
     social: { github: "#", linkedin: "#", twitter: "#" },
+    location: "",
+    skills: [],
   };
 
-  const [personal, setPersonal] = useState<any>(
-    contentData?.personal ?? defaultPersonal
+  const [personal, setPersonal] = useState<Personal>(
+    (contentData?.personal as Personal) ?? defaultPersonal
   );
-  const [skills, setSkills] = useState<string[]>(contentData?.skills ?? []);
+  const [skills, setSkills] = useState<string[]>(
+    (contentData?.skills as string[]) ?? []
+  );
 
-  // Fetch remote home content — use proper cleanup + error handling
+  const [projectResponse, setProjectResponse] = useState<any>({});
+  const [blogResponse, setBlogResponse] = useState<any>({});
+
   useEffect(() => {
     let mounted = true;
+    const controller = new AbortController();
     const fetchContent = async () => {
       try {
-        // if your API is hosted on same domain, consider using relative path: '/api/gethomecontent'
         const backend = import.meta.env.VITE_BACKEND_URL;
-        const res = await axios.get(`${backend}/api/gethomecontent`);
+        if (!backend) {
+          console.warn("VITE_BACKEND_URL is not defined — skipping fetch");
+          return;
+        }
+
+        const res = await axios.get(
+          `${backend.replace(/\/$/, "")}/api/gethomecontent`,
+          {
+            signal: controller.signal,
+            timeout: 10000, // optional timeout
+          }
+        );
+        const projectResponse = await axios.get(
+          `${backend.replace(/\/$/, "")}/api/getallproject`,
+          {
+            signal: controller.signal,
+            timeout: 10000, // optional timeout
+          }
+        );
+        if (mounted) setProjectResponse(projectResponse?.data?.projects ?? {});
+        const blogResponse = await axios.get(
+          `${backend.replace(/\/$/, "")}/api/getblogs`,
+          {
+            signal: controller.signal,
+            timeout: 10000, // optional timeout
+          }
+        );
+        if (mounted) setBlogResponse(blogResponse?.data?.blogs ?? {});
+
+        // console.log("home content:", res?.data);
         const newHome = res?.data?.homeContent?.[0];
         if (mounted && newHome) {
-          // merge safely (do not mutate imported module)
-          setPersonal((prev: any) => ({ ...prev, ...newHome }));
+          setPersonal((prev: Personal) => ({ ...prev, ...newHome }));
           if (Array.isArray(newHome.skills)) setSkills(newHome.skills);
         }
-      } catch (err) {
-        console.error("Failed to fetch home content:", err);
+      } catch (err: any) {
+        if (axios.isCancel?.(err) || err?.name === "CanceledError") {
+          // request was cancelled, ignore
+        } else {
+          console.error("Failed to fetch home content:", err);
+        }
       }
     };
+
     fetchContent();
+
     return () => {
       mounted = false;
+      controller.abort();
     };
   }, []);
 
-  // handle cases where projectsData or blogData might be undefined
-  const featuredProjects = Array.isArray(projectsData?.projects)
-    ? projectsData.projects.filter((p: any) => p.featured).slice(0, 2)
+  // safe featured arrays
+  const featuredProjects = Array.isArray(projectResponse)
+    ? (projectResponse as any[]).filter((p) => p?.featured === true).slice(0, 2)
     : [];
 
-  const featuredPosts = Array.isArray(blogData?.posts)
-    ? blogData.posts.filter((p: any) => p.featured).slice(0, 2)
+  const featuredPosts = Array.isArray(blogResponse)
+    ? blogResponse.filter((p) => p?.featured === true).slice(0, 2)
     : [];
 
   // scroll/motion
@@ -89,7 +141,6 @@ export function HomePage() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
-  // prepare social links with safe fallbacks
   const socialLinks = [
     {
       icon: Github,
@@ -114,7 +165,7 @@ export function HomePage() {
   const stats = [
     {
       icon: Code,
-      value: "15+",
+      value: `${projectResponse?.length}+` || "0",
       label: "Projects Built",
       color: "text-blue-500",
     },
@@ -138,7 +189,6 @@ export function HomePage() {
     },
   ];
 
-  // safe name splitting
   const nameParts = personal?.name ? personal.name.split(" ") : ["", ""];
 
   return (
@@ -277,21 +327,24 @@ export function HomePage() {
                   <Button
                     size="lg"
                     className="group cursor-pointer bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary text-lg px-8 py-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300"
+                    aria-label="View my work"
                   >
                     <span className="mr-2">View My Work</span>
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
+
                 <a
                   href="https://drive.google.com/file/d/1NHSWuOmVw2qwvFpJRB6UAcWfistIUtw9/view?usp=sharing"
-                  download={true}
                   target="_blank"
                   rel="noopener noreferrer"
+                  // Note: `download` won't force download for cross-origin URLs (browser limitation)
                 >
                   <Button
                     size="lg"
                     variant="outline"
                     className="text-lg cursor-pointer px-8 py-6 rounded-2xl border-2 hover:bg-accent/50 transition-all duration-300"
+                    aria-label="Download CV"
                   >
                     <Download className="w-5 h-5 mr-2" />
                     Download CV
@@ -306,12 +359,19 @@ export function HomePage() {
                 transition={{ delay: 0.9 }}
                 className="flex flex-col sm:flex-row items-center gap-6"
               >
-                <div className="flex items-center text-muted-foreground">
+                <div
+                  className="flex items-center text-muted-foreground"
+                  aria-hidden
+                >
                   <MapPin className="w-5 h-5 mr-2 text-primary" />
                   <span className="text-base">{personal?.location || ""}</span>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div
+                  className="flex items-center gap-4"
+                  role="navigation"
+                  aria-label="Social links"
+                >
                   {socialLinks.map((social, index) => {
                     const Icon = social.icon;
                     return (
@@ -373,7 +433,7 @@ export function HomePage() {
                   >
                     <ImageWithFallback
                       src={personal?.profile_pic || personal?.avatar || ""}
-                      alt={personal?.name || ""}
+                      alt={personal?.name || "Profile image"}
                       className="w-80 h-80 sm:w-96 sm:h-96 rounded-full object-cover border-4 border-background shadow-2xl"
                     />
                   </motion.div>
@@ -383,6 +443,7 @@ export function HomePage() {
                     animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
                     transition={{ duration: 3, repeat: Infinity }}
                     className="absolute -top-4 -right-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg"
+                    aria-hidden
                   >
                     ⚡ Available
                   </motion.div>
@@ -391,6 +452,7 @@ export function HomePage() {
                     animate={{ y: [0, 10, 0], rotate: [0, -5, 0] }}
                     transition={{ duration: 4, repeat: Infinity, delay: 1 }}
                     className="absolute -bottom-4 -left-4 bg-gradient-to-r from-green-500 to-teal-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg"
+                    aria-hidden
                   >
                     🚀 Fast Delivery
                   </motion.div>
@@ -528,64 +590,73 @@ export function HomePage() {
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 mb-12">
-            {featuredProjects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.2 }}
-                whileHover={{ y: -8 }}
-                className="group"
-              >
-                <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 bg-card/80 backdrop-blur-sm">
-                  <div className="aspect-video overflow-hidden relative">
-                    <ImageWithFallback
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                  <CardContent className="p-8">
-                    <div className="flex items-center justify-between mb-4">
-                      <Badge variant="secondary" className="text-sm">
-                        {project.category}
-                      </Badge>
-                      <Badge className="bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400">
-                        Featured
-                      </Badge>
+            {featuredProjects.map((project: any, index: number) => {
+              const techs = Array.isArray(project?.technologies)
+                ? project.technologies
+                : [];
+              return (
+                <motion.div
+                  key={project?.id ?? index}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.2 }}
+                  whileHover={{ y: -8 }}
+                  className="group"
+                >
+                  <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 bg-card/80 backdrop-blur-sm">
+                    <div className="aspect-video overflow-hidden relative">
+                      <ImageWithFallback
+                        src={project?.image ?? ""}
+                        alt={project?.title ?? "Project image"}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </div>
-                    <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-muted-foreground mb-6 leading-relaxed">
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {project.technologies.slice(0, 3).map((tech) => (
-                        <Badge key={tech} variant="outline" className="text-sm">
-                          {tech}
+                    <CardContent className="p-8">
+                      <div className="flex items-center justify-between mb-4">
+                        <Badge variant="secondary" className="text-sm">
+                          {project?.category ?? "Project"}
                         </Badge>
-                      ))}
-                      {project.technologies.length > 3 && (
-                        <Badge variant="outline" className="text-sm">
-                          +{project.technologies.length - 3} more
+                        <Badge className="bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400">
+                          Featured
                         </Badge>
-                      )}
-                    </div>
+                      </div>
+                      <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
+                        {project?.title ?? "Untitled"}
+                      </h3>
+                      <p className="text-muted-foreground mb-6 leading-relaxed">
+                        {project?.description ?? ""}
+                      </p>
+                      <div className="flex flex-wrap gap-2 mb-6">
+                        {techs.slice(0, 3).map((tech: string) => (
+                          <Badge
+                            key={tech}
+                            variant="outline"
+                            className="text-sm"
+                          >
+                            {tech}
+                          </Badge>
+                        ))}
+                        {techs.length > 3 && (
+                          <Badge variant="outline" className="text-sm">
+                            +{techs.length - 3} more
+                          </Badge>
+                        )}
+                      </div>
 
-                    <Button
-                      variant="ghost"
-                      className="group/btn p-0 h-auto text-primary hover:bg-transparent"
-                    >
-                      Learn more
-                      <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
-                    </Button>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+                      <Button
+                        variant="ghost"
+                        className="group/btn p-0 h-auto text-primary hover:bg-transparent"
+                      >
+                        Learn more
+                        <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
           </div>
 
           <motion.div
@@ -626,61 +697,71 @@ export function HomePage() {
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 mb-12">
-            {featuredPosts.map((post, index) => (
-              <motion.div
-                key={post.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.2 }}
-                whileHover={{ y: -8 }}
-                className="group"
-              >
-                <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 bg-card/80 backdrop-blur-sm">
-                  <div className="aspect-video overflow-hidden relative">
-                    <ImageWithFallback
-                      src={post.image}
-                      alt={post.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div className="absolute top-4 left-4">
-                      <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400">
-                        Featured
-                      </Badge>
-                    </div>
-                  </div>
-                  <CardContent className="p-8">
-                    <div className="flex items-center text-sm text-muted-foreground mb-4">
-                      <span>
-                        {new Date(post.publishedAt).toLocaleDateString()}
-                      </span>
-                      <span className="mx-2">•</span>
-                      <span>{post.readTime}</span>
-                    </div>
-                    <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
-                      {post.title}
-                    </h3>
-                    <p className="text-muted-foreground mb-6 leading-relaxed">
-                      {post.excerpt}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {post.tags.slice(0, 3).map((tag) => (
-                        <Badge key={tag} variant="outline" className="text-sm">
-                          {tag}
+            {featuredPosts.map((post: any, index: number) => {
+              const tags = Array.isArray(post?.tags) ? post.tags : [];
+              return (
+                <motion.div
+                  key={post?.id ?? index}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.2 }}
+                  whileHover={{ y: -8 }}
+                  className="group"
+                >
+                  <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 bg-card/80 backdrop-blur-sm">
+                    <div className="aspect-video overflow-hidden relative">
+                      <ImageWithFallback
+                        src={post?.image ?? ""}
+                        alt={post?.title ?? "Post image"}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute top-4 left-4">
+                        <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400">
+                          Featured
                         </Badge>
-                      ))}
+                      </div>
                     </div>
-                    <Button
-                      variant="ghost"
-                      className="group/btn p-0 h-auto text-primary hover:bg-transparent"
-                    >
-                      Read more
-                      <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
-                    </Button>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+                    <CardContent className="p-8">
+                      <div className="flex items-center text-sm text-muted-foreground mb-4">
+                        <span>
+                          {post?.createdAt
+                            ? new Date(post.createdAt).toLocaleDateString()
+                            : ""}
+                        </span>
+                        <span className="mx-2">•</span>
+                        <span>{post?.readTime ?? ""}</span>
+                      </div>
+                      <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
+                        {post?.title ?? "Untitled"}
+                      </h3>
+                      <p className="text-muted-foreground mb-6 leading-relaxed">
+                        {post?.excerpt ?? ""}
+                      </p>
+                      <div className="flex flex-wrap gap-2 mb-6">
+                        {tags.slice(0, 3).map((tag: string) => (
+                          <Badge
+                            key={tag}
+                            variant="outline"
+                            className="text-sm"
+                          >
+                            <Tag className="h-3 w-3 mr-1" />
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                      <Button
+                        variant="ghost"
+                        className="group/btn p-0 h-auto text-primary hover:bg-transparent"
+                      >
+                        Read more
+                        <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
           </div>
 
           <motion.div

@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Mail, MessageSquare, Phone, MapPin, Send, CheckCircle, Clock, Star } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
-import { Input } from '../ui/input';
-import { Textarea } from '../ui/textarea';
-import { Badge } from '../ui/badge';
-import { LoadingSpinner } from '../LoadingSpinner';
-import { useForm } from 'react-hook-form@7.55.0';
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  Mail,
+  MessageSquare,
+  Phone,
+  MapPin,
+  Send,
+  CheckCircle,
+  Clock,
+  Star,
+} from "lucide-react";
+import { Button } from "../ui/button";
+import { Card, CardContent } from "../ui/card";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { Badge } from "../ui/badge";
+import { LoadingSpinner } from "../LoadingSpinner";
+import { useForm } from "react-hook-form@7.55.0";
 
 interface FormData {
   name: string;
@@ -20,8 +29,10 @@ interface FormData {
 
 export function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "success" | "error"
+  >("idle");
+
   const {
     register,
     handleSubmit,
@@ -31,69 +42,69 @@ export function ContactPage() {
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    
+
     // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+
     try {
-      console.log('Form data:', data);
-      setSubmitStatus('success');
+      console.log("Form data:", data);
+      setSubmitStatus("success");
       reset();
     } catch (error) {
-      setSubmitStatus('error');
+      setSubmitStatus("error");
     } finally {
       setIsSubmitting(false);
-      setTimeout(() => setSubmitStatus('idle'), 5000);
+      setTimeout(() => setSubmitStatus("idle"), 5000);
     }
   };
 
   const contactMethods = [
     {
       icon: Mail,
-      title: 'Email',
-      value: 'danbahadur2060@gmail.com',
-      description: 'Send me an email anytime',
-      color: 'text-blue-500'
+      title: "Email",
+      value: "danbahadur2060@gmail.com",
+      description: "Send me an email anytime",
+      color: "text-blue-500",
     },
     {
       icon: Phone,
-      title: 'Phone',
-      value: '9712345678',
-      description: 'Call me during business hours',
-      color: 'text-green-500'
+      title: "Phone",
+      value: "9712345678",
+      description: "Call me during business hours",
+      color: "text-green-500",
     },
     {
       icon: MapPin,
-      title: 'Location',
-      value: 'Ramkot, Kathmandu',
-      description: 'Available for local meetings',
-      color: 'text-purple-500'
-    }
+      title: "Location",
+      value: "Ramkot, Kathmandu",
+      description: "Available for local meetings",
+      color: "text-purple-500",
+    },
   ];
 
   const projectTypes = [
-    { label: 'Web Development', popular: true },
-    { label: 'Mobile App', popular: false },
-    { label: 'E-commerce', popular: true },
-    { label: 'SaaS Platform', popular: true },
-    { label: 'Landing Page', popular: false },
-    { label: 'API Development', popular: false }
+    { label: "Web Development", popular: true },
+    { label: "Mobile App", popular: false },
+    { label: "E-commerce", popular: true },
+    { label: "SaaS Platform", popular: true },
+    { label: "Landing Page", popular: false },
+    { label: "API Development", popular: false },
   ];
 
   const budgetRanges = [
-    'Under $5k',
-    '$5k - $15k', 
-    '$15k - $50k',
-    '$50k+',
-    'Let\'s discuss'
+    "Under $5k",
+    "$5k - $15k",
+    "$15k - $50k",
+    "$50k+",
+    "Let's discuss",
   ];
 
   const timelines = [
-    'ASAP',
-    '1-2 weeks',
-    '1-2 months',
-    '3-6 months',
-    'Flexible'
+    "ASAP",
+    "1-2 weeks",
+    "1-2 months",
+    "3-6 months",
+    "Flexible",
   ];
 
   return (
@@ -110,13 +121,17 @@ export function ContactPage() {
               <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
               Available for new projects
             </Badge>
-            
+
             <h1 className="text-5xl sm:text-6xl font-bold mb-6">
-              Let's <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Connect</span>
+              Let's{" "}
+              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                Connect
+              </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Have a project in mind? I'd love to hear about it. Let's discuss how we can 
-              bring your ideas to life and create something amazing together.
+              Have a project in mind? I'd love to hear about it. Let's discuss
+              how we can bring your ideas to life and create something amazing
+              together.
             </p>
           </motion.div>
         </div>
@@ -133,8 +148,9 @@ export function ContactPage() {
             <div className="mb-12">
               <h2 className="text-3xl font-bold mb-6">Get in Touch</h2>
               <p className="text-muted-foreground text-lg leading-relaxed mb-8">
-                I'm always excited to work on new projects and collaborate with amazing people. 
-                Whether you have a specific project in mind or just want to say hello, don't hesitate to reach out.
+                I'm always excited to work on new projects and collaborate with
+                amazing people. Whether you have a specific project in mind or
+                just want to say hello, don't hesitate to reach out.
               </p>
 
               <div className="space-y-6">
@@ -146,13 +162,17 @@ export function ContactPage() {
                     transition={{ delay: 0.3 + index * 0.1 }}
                     className="flex items-start space-x-4"
                   >
-                    <div className={`p-3 rounded-lg bg-muted/50 ${method.color}`}>
+                    <div
+                      className={`p-3 rounded-lg bg-muted/50 ${method.color}`}
+                    >
                       <method.icon className="w-5 h-5" />
                     </div>
                     <div>
                       <h3 className="font-medium">{method.title}</h3>
                       <p className="text-foreground mb-1">{method.value}</p>
-                      <p className="text-sm text-muted-foreground">{method.description}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {method.description}
+                      </p>
                     </div>
                   </motion.div>
                 ))}
@@ -191,18 +211,26 @@ export function ContactPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center mb-4">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      <Star
+                        key={i}
+                        className="w-4 h-4 fill-yellow-400 text-yellow-400"
+                      />
                     ))}
                   </div>
                   <blockquote className="text-muted-foreground mb-4 italic">
-                    "Alex delivered exceptional work on our e-commerce platform. His attention to detail 
-                    and communication throughout the project was outstanding."
+                    <q>
+                      Dan Bahadur delivered exceptional work on our e-commerce
+                      platform. His attention to detail and communication
+                      throughout the project were outstanding.
+                    </q>
                   </blockquote>
                   <div className="flex items-center">
                     <div className="w-10 h-10 bg-muted rounded-full mr-3"></div>
                     <div>
-                      <p className="font-medium">Dan Bahadur Bist</p>
-                      <p className="text-sm text-muted-foreground">CEO, TechStart Inc.</p>
+                      <p className="font-medium">Alex</p>
+                      <p className="text-sm text-muted-foreground">
+                        CEO, TechStart Inc.
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -221,12 +249,13 @@ export function ContactPage() {
                 <div className="mb-8">
                   <h3 className="text-2xl font-bold mb-2">Send me a message</h3>
                   <p className="text-muted-foreground">
-                    Fill out the form below and I'll get back to you within 24 hours.
+                    Fill out the form below and I'll get back to you within 24
+                    hours.
                   </p>
                 </div>
 
                 <AnimatePresence mode="wait">
-                  {submitStatus === 'success' ? (
+                  {submitStatus === "success" ? (
                     <motion.div
                       key="success"
                       initial={{ opacity: 0, y: 20 }}
@@ -239,7 +268,7 @@ export function ContactPage() {
                       <p className="text-muted-foreground mb-6">
                         Thank you for reaching out. I'll get back to you soon!
                       </p>
-                      <Button onClick={() => setSubmitStatus('idle')}>
+                      <Button onClick={() => setSubmitStatus("idle")}>
                         Send Another Message
                       </Button>
                     </motion.div>
@@ -254,84 +283,116 @@ export function ContactPage() {
                     >
                       <div className="grid md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium mb-2">Name *</label>
+                          <label className="block text-sm font-medium mb-2">
+                            Name *
+                          </label>
                           <Input
-                            {...register('name', { required: 'Name is required' })}
+                            {...register("name", {
+                              required: "Name is required",
+                            })}
                             placeholder="Your full name"
-                            className={errors.name ? 'border-destructive' : ''}
+                            className={errors.name ? "border-destructive" : ""}
                           />
                           {errors.name && (
-                            <p className="text-destructive text-sm mt-1">{errors.name.message}</p>
+                            <p className="text-destructive text-sm mt-1">
+                              {errors.name.message}
+                            </p>
                           )}
                         </div>
                         <div>
-                          <label className="block text-sm font-medium mb-2">Email *</label>
+                          <label className="block text-sm font-medium mb-2">
+                            Email *
+                          </label>
                           <Input
                             type="email"
-                            {...register('email', { 
-                              required: 'Email is required',
+                            {...register("email", {
+                              required: "Email is required",
                               pattern: {
                                 value: /^\S+@\S+$/i,
-                                message: 'Invalid email address'
-                              }
+                                message: "Invalid email address",
+                              },
                             })}
                             placeholder="your@email.com"
-                            className={errors.email ? 'border-destructive' : ''}
+                            className={errors.email ? "border-destructive" : ""}
                           />
                           {errors.email && (
-                            <p className="text-destructive text-sm mt-1">{errors.email.message}</p>
+                            <p className="text-destructive text-sm mt-1">
+                              {errors.email.message}
+                            </p>
                           )}
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium mb-2">Subject *</label>
+                        <label className="block text-sm font-medium mb-2">
+                          Subject *
+                        </label>
                         <Input
-                          {...register('subject', { required: 'Subject is required' })}
+                          {...register("subject", {
+                            required: "Subject is required",
+                          })}
                           placeholder="What's this about?"
-                          className={errors.subject ? 'border-destructive' : ''}
+                          className={errors.subject ? "border-destructive" : ""}
                         />
                         {errors.subject && (
-                          <p className="text-destructive text-sm mt-1">{errors.subject.message}</p>
+                          <p className="text-destructive text-sm mt-1">
+                            {errors.subject.message}
+                          </p>
                         )}
                       </div>
 
                       <div className="grid md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium mb-2">Budget Range</label>
+                          <label className="block text-sm font-medium mb-2">
+                            Budget Range
+                          </label>
                           <select
-                            {...register('budget')}
+                            {...register("budget")}
                             className="w-full p-3 border border-border rounded-md bg-background"
                           >
                             <option value="">Select budget range</option>
-                            {budgetRanges.map(range => (
-                              <option key={range} value={range}>{range}</option>
+                            {budgetRanges.map((range) => (
+                              <option key={range} value={range}>
+                                {range}
+                              </option>
                             ))}
                           </select>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium mb-2">Timeline</label>
+                          <label className="block text-sm font-medium mb-2">
+                            Timeline
+                          </label>
                           <select
-                            {...register('timeline')}
+                            {...register("timeline")}
                             className="w-full p-3 border border-border rounded-md bg-background"
                           >
                             <option value="">Select timeline</option>
-                            {timelines.map(timeline => (
-                              <option key={timeline} value={timeline}>{timeline}</option>
+                            {timelines.map((timeline) => (
+                              <option key={timeline} value={timeline}>
+                                {timeline}
+                              </option>
                             ))}
                           </select>
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium mb-2">Message *</label>
+                        <label className="block text-sm font-medium mb-2">
+                          Message *
+                        </label>
                         <Textarea
-                          {...register('message', { required: 'Message is required' })}
+                          {...register("message", {
+                            required: "Message is required",
+                          })}
                           placeholder="Tell me about your project..."
-                          className={`min-h-[120px] ${errors.message ? 'border-destructive' : ''}`}
+                          className={`min-h-[120px] ${
+                            errors.message ? "border-destructive" : ""
+                          }`}
                         />
                         {errors.message && (
-                          <p className="text-destructive text-sm mt-1">{errors.message.message}</p>
+                          <p className="text-destructive text-sm mt-1">
+                            {errors.message.message}
+                          </p>
                         )}
                       </div>
 
@@ -353,7 +414,7 @@ export function ContactPage() {
                         )}
                       </Button>
 
-                      {submitStatus === 'error' && (
+                      {submitStatus === "error" && (
                         <motion.p
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
@@ -364,7 +425,8 @@ export function ContactPage() {
                       )}
 
                       <p className="text-xs text-muted-foreground text-center">
-                        I typically respond within 24 hours during business days.
+                        I typically respond within 24 hours during business
+                        days.
                       </p>
                     </motion.form>
                   )}

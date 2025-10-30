@@ -1,45 +1,94 @@
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { Badge } from '../ui/badge';
-import { Progress } from '../ui/progress';
-import { Button } from '../ui/button';
-import { BarChart3, TrendingUp, User, Briefcase, GraduationCap, FileText, Mail, ExternalLink, Calendar, MapPin } from 'lucide-react';
-import { PortfolioData } from '../PortfolioDashboard';
+import React, { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Badge } from "../ui/badge";
+import {
+  TrendingUp,
+  Briefcase,
+  GraduationCap,
+  FileText,
+  Loader2,
+} from "lucide-react";
+import axios from "axios";
+import { toast } from "react-toastify";
 
-interface DashboardOverviewProps {
-  data: PortfolioData;
+interface DashboardStats {
+  totalProjects: number;
+  featuredBlogs: number;
+  totalBlogs: number;
+  totalSkills: number;
+  totalExperience: number;
+  completionPercentage: number;
 }
 
-export function DashboardOverview({ data }: DashboardOverviewProps) {
-  const totalProjects = data.projects.length;
-  const publishedBlogs = data.blogs.filter(blog => blog.published).length;
-  const totalBlogs = data.blogs.length;
-  const totalSkills = Object.values(data.skills).flat().length;
-  const totalExperience = data.experience.length;
+interface Project {
+  id: string;
+  title: string;
+  description: string;
+  technologies: string[];
+  image: string;
+  category: string;
+  featured: boolean;
+}
 
-  const completionPercentage = () => {
-    let completed = 0;
-    let total = 8;
+interface Blog {
+  id: string;
+  title: string;
+  content: string;
+  tags: string[];
+  featured: boolean;
+  createdAt: string;
+}
 
-    if (data.about.name) completed++;
-    if (data.about.bio) completed++;
-    if (data.about.profileImage) completed++;
-    if (data.projects.length > 0) completed++;
-    if (totalSkills > 0) completed++;
-    if (data.experience.length > 0) completed++;
-    if (data.contact.email) completed++;
-    if (data.blogs.length > 0) completed++;
+interface DashboardData {
+  stats: DashboardStats;
+  recentProjects: Project[];
+  recentBlogs: Blog[];
+}
 
-    return Math.round((completed / total) * 100);
-  };
+export function DashboardOverview() {
+  const backend = import.meta.env.VITE_BACKEND_URL!;
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(
+    null
+  );
+  const [isLoading, setIsLoading] = useState(true);
 
-  const recentActivity = [
-    { action: 'Updated profile information', time: '2 hours ago', type: 'about' },
-    { action: 'Added new project', time: '1 day ago', type: 'project' },
-    { action: 'Published blog post', time: '3 days ago', type: 'blog' },
-    { action: 'Updated skills section', time: '1 week ago', type: 'skills' }
-  ];
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      const token = localStorage.getItem("token");
+      try {
+        const res = await axios.get(`${backend}/api/dashboard/stats`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setDashboardData(res.data.data);
+      } catch (err: any) {
+        toast.error(
+          err.response?.data?.message || "Error fetching dashboard data"
+        );
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchDashboardData();
+  }, [backend]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!dashboardData) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <p className="text-muted-foreground">No dashboard data available</p>
+      </div>
+    );
+  }
+
+  const { stats, recentProjects, recentBlogs } = dashboardData;
 
   return (
     <div className="space-y-6">
@@ -47,11 +96,13 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Projects</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Total Projects
+            </CardTitle>
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalProjects}</div>
+            <div className="text-2xl font-bold">{stats.totalProjects}</div>
             <p className="text-xs text-muted-foreground">
               Active portfolio projects
             </p>
@@ -60,13 +111,15 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Published Blogs</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Featured Blogs
+            </CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{publishedBlogs}</div>
+            <div className="text-2xl font-bold">{stats.featuredBlogs}</div>
             <p className="text-xs text-muted-foreground">
-              {totalBlogs - publishedBlogs} drafts remaining
+              {stats.totalBlogs - stats.featuredBlogs} others
             </p>
           </CardContent>
         </Card>
@@ -77,7 +130,7 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
             <GraduationCap className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalSkills}</div>
+            <div className="text-2xl font-bold">{stats.totalSkills}</div>
             <p className="text-xs text-muted-foreground">
               Across all categories
             </p>
@@ -86,11 +139,13 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Work Experience</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Work Experience
+            </CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalExperience}</div>
+            <div className="text-2xl font-bold">{stats.totalExperience}</div>
             <p className="text-xs text-muted-foreground">
               Professional positions
             </p>
@@ -98,20 +153,27 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
         </Card>
       </div>
 
-
-  
-
       {/* Recent Projects */}
-      {data.projects.length > 0 && (
+      {recentProjects.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle>Recent Projects</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.projects.slice(0, 2).map((project) => (
-                <div key={project.id} className="border rounded-lg p-4 space-y-3">
-                  <h4 className="font-medium">{project.title}</h4>
+              {recentProjects.map((project) => (
+                <div
+                  key={project.id}
+                  className="border rounded-lg p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between">
+                    <h4 className="font-medium">{project.title}</h4>
+                    {project.featured && (
+                      <Badge className="bg-yellow-500 text-white text-xs">
+                        ⭐ Featured
+                      </Badge>
+                    )}
+                  </div>
                   <p className="text-sm text-muted-foreground line-clamp-2">
                     {project.description}
                   </p>
@@ -121,6 +183,11 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
                         {tech}
                       </Badge>
                     ))}
+                    {project.technologies.length > 3 && (
+                      <Badge variant="outline" className="text-xs">
+                        +{project.technologies.length - 3}
+                      </Badge>
+                    )}
                   </div>
                 </div>
               ))}
@@ -130,30 +197,39 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
       )}
 
       {/* Blog Posts */}
-      {data.blogs.length > 0 && (
+      {recentBlogs.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle>Recent Blog Posts</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {data.blogs.slice(0, 3).map((blog) => (
-                <div key={blog.id} className="flex items-start gap-3 pb-3 border-b last:border-b-0">
+              {recentBlogs.map((blog) => (
+                <div
+                  key={blog.id}
+                  className="flex items-start gap-3 pb-3 border-b last:border-b-0"
+                >
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="font-medium">{blog.title}</h4>
-                      <Badge variant={blog.published ? "default" : "secondary"}>
-                        {blog.published ? "Published" : "Draft"}
+                      <Badge variant={blog.featured ? "default" : "secondary"}>
+                        {blog.featured ? "Featured" : "Standard"}
                       </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground line-clamp-2">
-                      {blog.excerpt}
+                      {blog.content}
                     </p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className="text-xs text-muted-foreground">{blog.publishDate}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(blog.createdAt).toLocaleDateString()}
+                      </span>
                       <div className="flex gap-1">
                         {blog.tags.slice(0, 2).map((tag) => (
-                          <Badge key={tag} variant="outline" className="text-xs">
+                          <Badge
+                            key={tag}
+                            variant="outline"
+                            className="text-xs"
+                          >
                             {tag}
                           </Badge>
                         ))}
